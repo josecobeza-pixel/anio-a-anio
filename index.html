@@ -107,6 +107,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .win{text-align:center;padding-top:30px}
 .win .trophy{font-size:72px}
 .win h1{margin:10px 0}
+.bonusq{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.bonusq .bq{font-weight:700;margin-bottom:10px}
+.bonusq .yes.on{background:var(--ok);color:#06210f}
+.bonusq .no.on{background:var(--surface2);outline:2px solid var(--muted)}
 .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--surface2);color:var(--muted);margin-left:6px;vertical-align:middle}
 </style>
 </head>
@@ -305,7 +309,7 @@ function insertSorted(cards, card){
 function draw(){
   const g = S.game;
   if(!g.deck.length){ finish(); return false; }
-  g.current = g.deck.pop(); g.place = null; g.chal = null; g.chalPlace = null; g.result = null; g.bonus = false; g.snap = null;
+  g.current = g.deck.pop(); g.place = null; g.chal = null; g.chalPlace = null; g.result = null; g.bonus = null; g.snap = null;
   g.phase = 'place'; save(); render(); play(g.current.uri);
   return true;
 }
@@ -331,10 +335,13 @@ function reveal(){
   g.result = { ok, chalOk };
   g.phase = 'reveal'; save(); render();
 }
-function toggleBonus(){
+function setBonus(val){
   const g = S.game, p = cur();
-  if(!g.bonus && p.tokens >= MAX_TOKENS){ toast('Ya tiene el máximo de ' + MAX_TOKENS + ' fichas.'); return; }
-  g.bonus = !g.bonus; p.tokens += g.bonus ? 1 : -1; save(); render();
+  if(g.bonus === val) return;
+  if(val && p.tokens >= MAX_TOKENS){ toast('Ya tiene el máximo de ' + MAX_TOKENS + ' fichas.'); g.bonus = false; save(); render(); return; }
+  if(g.bonus === true) p.tokens -= 1;
+  if(val) p.tokens += 1;
+  g.bonus = val; save(); render();
 }
 function discardDubious(){
   const g = S.game;
@@ -498,7 +505,8 @@ function vGame(){
     body = `<div class="reveal">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}<div class="in">
       <div class="big" style="color:hsl(${hue(c.year)},75%,62%)">${c.year}</div>
       <div class="song">${esc(c.name)}</div><div class="art">${esc(c.artists)}</div><div class="alb">${esc(c.album)}</div>${v}
-      <label class="check" style="justify-content:center"><input type="checkbox" data-a="bonus" ${g.bonus ? 'checked' : ''}> <span>${esc(p.name)} adivinó título y artista (+1 ficha)</span></label>
+      <div class="bonusq"><div class="bq">¿${esc(p.name)} adivinó el título y el artista?</div>
+        <div class="row"><button class="${g.bonus === true ? 'yes on' : 'yes'}" data-a="bonusYes">Sí (+1 ficha)</button><button class="${g.bonus === false ? 'no on' : 'no'}" data-a="bonusNo">No</button></div></div>
       </div></div>` + vTimeline(r.ok || !r.chalOk ? p : g.players[g.chal], 'view') +
       `<p style="margin-top:14px;font-size:13px;text-align:center">¿El año está claramente mal (remasterización, reedición)? <a href="#" data-a="dubious">Descartar esta carta y escuchar otra</a></p>`;
     bar = `<button class="btn-main" data-a="next">Siguiente turno →</button>`;
@@ -584,7 +592,8 @@ document.addEventListener('click', e => {
     case 'chalPlace': if(i !== g.place) { g.chalPlace = i; save(); render(); } break;
     case 'noChal': g.chal = null; g.chalPlace = null; reveal(); break;
     case 'reveal': reveal(); break;
-    case 'bonus': e.preventDefault(); toggleBonus(); break;
+    case 'bonusYes': setBonus(true); break;
+    case 'bonusNo': setBonus(false); break;
     case 'dubious': discardDubious(); break;
     case 'next': nextTurn(); break;
     case 'quit': if(confirmQuit()) { finish(); } break;
