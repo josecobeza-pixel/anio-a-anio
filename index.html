@@ -431,6 +431,7 @@ function vPlayers(){
   const opts = (from, to, v) => Array.from({ length: to - from + 1 }, (_, k) => from + k).map(n => `<option ${n === v ? 'selected' : ''}>${n}</option>`).join('');
   const small = S.deck.length < S.players.length * S.target;
   return brand(S.deckName + ' · ' + S.deck.length + ' canciones') + (S.msg ? `<div class="msg">${esc(S.msg)}</div>` : '') + `
+  <button class="btn-ghost" style="width:100%;margin-bottom:16px" data-a="changePl">← Cambiar playlist</button>
   <h2>Jugadores</h2>
   <div class="box">${rows}${S.players.length < 10 ? '<button class="btn-ghost btn-sm" data-a="addPlayer">+ Agregar jugador</button>' : ''}</div>
   <div class="box"><div class="row">
@@ -522,7 +523,7 @@ function vWin(){
     <p>${winners.length > 1 ? 'Empate' : 'Gana la partida'} con ${max} cartas.</p></div>
     <div class="box">${ranking.map((p, i) => `<div class="row" style="padding:6px 0"><span>${i + 1}. ${esc(p.name)}</span><span style="text-align:right;flex:none"><strong>${p.cards.length}</strong> cartas</span></div>`).join('')}</div>
     ${vTimeline(winners[0], 'view')}
-    <div class="sticky"><div class="inner stack"><button class="btn-main" data-a="again">Jugar otra vez</button></div></div>`;
+    <div class="sticky"><div class="inner"><div class="row"><button class="btn-ghost" style="flex:0 0 auto" data-a="changePl">Otra playlist</button><button class="btn-main" data-a="again">Jugar otra vez</button></div></div></div>`;
 }
 function vModal(){
   if(S.modal !== 'devices') return '';
@@ -597,6 +598,7 @@ document.addEventListener('click', e => {
     case 'dubious': discardDubious(); break;
     case 'next': nextTurn(); break;
     case 'quit': if(confirmQuit()) { finish(); } break;
+    case 'changePl': if(S.game && S.game.playing) pause(); S.game = null; save(); go('playlist'); if(!DEMO) loadPlaylists(); break;
     case 'again': S.game = null; save(); go(S.deck.length ? 'players' : 'playlist'); if(!S.deck.length && !DEMO) loadPlaylists(); break;
   }
 });
