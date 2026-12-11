@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12101a;--surface:#1d1a28;--surface2:#272337;--line:#36304a;--text:#f3f0ff;--muted:#a59fbf}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:radial-gradient(900px 520px at 50% -180px,#3a1f0f 0%,rgba(18,16,26,0) 70%),var(--bg);background-attachment:fixed;color:var(--text);font-family:Montserrat,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 110px}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:13px 16px;font-weight:700;color:var(--text);background:var(--surface2)}
+button:active{transform:scale(.97)}
+.btn-main{background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;width:100%;font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.back{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none}
+h1{font-size:24px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+.table{border-radius:28px;padding:38px 16px 30px;background:radial-gradient(circle at 50% 30%,#1f6b47,#0f3b28 75%);box-shadow:inset 0 0 0 8px #5b3a1e,inset 0 0 0 10px #3b2412,0 20px 50px rgba(0,0,0,.45);cursor:pointer;user-select:none}
+.dice{display:flex;justify-content:center;gap:clamp(18px,7vw,34px)}
+.die{position:relative;width:clamp(104px,34vw,140px);height:clamp(104px,34vw,140px);border-radius:22%;background:linear-gradient(145deg,#ffffff,#e9e4dc);box-shadow:0 14px 24px rgba(0,0,0,.45),inset 0 -6px 0 rgba(0,0,0,.08)}
+.die i{position:absolute;width:19%;height:19%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3a3a44,#0d0d12);transform:translate(-50%,-50%)}
+.die.one i.on{background:radial-gradient(circle at 35% 35%,#ff6b6b,#b91c1c)}
+.rolling .die{animation:shake .12s linear infinite}
+.rolling .die:nth-child(2){animation-direction:reverse}
+@keyframes shake{0%{transform:rotate(-14deg) translateY(-6px)}50%{transform:rotate(12deg) translateY(4px)}100%{transform:rotate(-14deg) translateY(-6px)}}
+.landed .die{animation:land .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{0%{transform:scale(1.15) rotate(8deg)}100%{transform:none}}
+.sum{text-align:center;margin-top:26px}
+.sum small{display:block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#bbf7d0;font-weight:700}
+.sum b{font-size:58px;font-weight:800;line-height:1.1;letter-spacing:-1px}
+.sum span{display:block;font-size:13px;color:#d1fae5;font-weight:600;min-height:18px}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:24px 0 10px;text-align:center}
+.hist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.h{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center;min-width:54px}
+.h b{display:block;font-size:18px}
+.h small{color:var(--muted);font-size:11px;font-weight:600}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.sticky .inner{max-width:480px;margin:0 auto}
+.link{display:block;text-align:center;margin-top:14px;font-size:12px;color:#fdba74}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Posiciones de los puntos en una grilla de 3x3 (0 a 8) para cada cara.
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const S = LS.get('da_state', null) || { a: null, b: null, hist: [] };
+const $app = document.getElementById('app');
+let rolling = false, landed = false;
+const d6 = () => 1 + Math.floor(Math.random() * 6);
+function die(v){
+  const on = PIPS[v || 1];
+  const P = ['25%', '50%', '75%'];
+  return `<div class="die ${v === 1 ? 'one' : ''}">${on.map(i => `<i class="on" style="left:${P[i % 3]};top:${P[Math.floor(i / 3)]}"></i>`).join('')}</div>`;
+}
+function note(a, b){
+  if(a == null) return 'Toca la mesa o el botón para lanzar';
+  if(a === b) return a === 1 ? '¡Par de unos!' : a === 6 ? '¡Doble seis!' : '¡Pares! Doble ' + a;
+  return a + ' + ' + b;
+}
+function roll(){
+  if(rolling) return;
+  rolling = true; landed = false;
+  const t0 = Date.now();
+  const tick = () => {
+    S.a = d6(); S.b = d6(); render();
+    if(Date.now() - t0 < 700) setTimeout(tick, 70);
+    else {
+      S.a = d6(); S.b = d6();
+      S.hist.unshift([S.a, S.b]); S.hist = S.hist.slice(0, 10);
+      try{ localStorage.setItem('da_state', JSON.stringify(S)); }catch(e){}
+      rolling = false; landed = true; render(); landed = false;
+      if(navigator.vibrate) try{ navigator.vibrate(30); }catch(e){}
+    }
+  };
+  tick();
+}
+function render(){
+  const has = S.a != null;
+  $app.innerHTML = `<div class="top"><a class="back" href="../">← Juegos</a></div>
+  <h1>Dados</h1><p class="sub">Dos dados de seis caras.</p>
+  <div class="table ${rolling ? 'rolling' : landed ? 'landed' : ''}" data-a="roll">
+    <div class="dice">${die(S.a || 1)}${die(S.b || 1)}</div>
+    <div class="sum"><small>Total</small><b>${has && !rolling ? S.a + S.b : rolling ? '…' : '–'}</b><span>${rolling ? 'Rodando…' : note(S.a, S.b)}</span></div>
+  </div>
+  ${S.hist.length > 1 ? `<div class="eyebrow">Tiradas anteriores</div><div class="hist">${S.hist.slice(1).map(h => `<div class="h"><b>${h[0] + h[1]}</b><small>${h[0]} + ${h[1]}</small></div>`).join('')}</div>
+  <a class="link" href="#" data-a="clear">Borrar historial</a>` : ''}
+  <div class="sticky"><div class="inner"><button class="btn-main" data-a="roll" ${rolling ? 'disabled' : ''}>🎲 Lanzar dados</button></div></div>`;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if(!el) return;
+  if(el.tagName === 'A') e.preventDefault();
+  if(el.dataset.a === 'roll') roll();
+  if(el.dataset.a === 'clear'){ S.hist = S.a != null ? [[S.a, S.b]] : []; try{ localStorage.setItem('da_state', JSON.stringify(S)); }catch(e){} render(); }
+});
+render();
+</script>
+</body>
+</html>

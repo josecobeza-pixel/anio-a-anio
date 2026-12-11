@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carta al azar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12101a;--surface:#1d1a28;--surface2:#272337;--line:#36304a;--text:#f3f0ff;--muted:#a59fbf;--red:#d6243f;--black:#16141c}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:radial-gradient(900px 520px at 50% -180px,#0f3b2e 0%,rgba(18,16,26,0) 70%),var(--bg);background-attachment:fixed;color:var(--text);font-family:Montserrat,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 110px}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:13px 16px;font-weight:700;color:var(--text);background:var(--surface2)}
+button:active{transform:scale(.97)}
+.btn-main{background:linear-gradient(135deg,#10b981,#0ea5e9);color:#fff;width:100%;font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.back{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none}
+.count{font-size:13px;color:var(--muted);font-weight:600}
+h1{font-size:24px;font-weight:800;margin-bottom:14px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:10px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:9px;font-size:13px;border-radius:10px}
+.seg button.on{background:var(--surface2);color:var(--text)}
+.opts{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:13px;color:var(--muted);font-weight:600}
+.toggle{display:flex;align-items:center;gap:8px;background:none;padding:4px 0;color:var(--muted);font-size:13px}
+.toggle i{width:38px;height:22px;border-radius:22px;background:var(--line);position:relative;transition:.2s}
+.toggle i::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on i{background:#10b981}
+.toggle.on i::after{left:19px}
+.stage{perspective:1200px;display:grid;place-items:center;margin:6px 0 18px}
+.card{width:min(78vw,300px,calc(52vh * .7));aspect-ratio:5/7;border-radius:18px;background:#fffdf8;box-shadow:0 20px 50px rgba(0,0,0,.5);position:relative;color:var(--black);cursor:pointer;user-select:none;overflow:hidden}
+.card.red{color:var(--red)}
+.card.flip{animation:flip .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes flip{0%{transform:rotateY(100deg) scale(.9);opacity:.2}100%{transform:none;opacity:1}}
+.corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;font-family:'Playfair Display',serif;font-weight:900}
+.corner b{font-size:clamp(26px,9vw,40px)}
+.corner span{font-size:clamp(20px,7vw,30px);margin-top:2px}
+.corner.tl{top:14px;left:14px}
+.corner.br{bottom:14px;right:14px;transform:rotate(180deg)}
+.center{position:absolute;inset:0;display:grid;place-items:center}
+.center .suit{font-size:clamp(90px,34vw,150px);line-height:1}
+.center .face{display:grid;place-items:center;width:62%;height:62%;border-radius:12px;border:2px solid currentColor;font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(70px,26vw,120px);position:relative;background:repeating-linear-gradient(45deg,rgba(0,0,0,.03) 0 6px,transparent 6px 12px)}
+.center .face small{position:absolute;bottom:8px;font-size:clamp(22px,8vw,34px)}
+.joker .center{flex-direction:column}
+.joker .jk{font-size:clamp(80px,30vw,130px);line-height:1}
+.joker .jt{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(28px,10vw,42px);letter-spacing:4px;margin-top:6px}
+.back-card{width:min(78vw,300px,calc(52vh * .7));aspect-ratio:5/7;border-radius:18px;cursor:pointer;display:grid;place-items:center;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 10px,transparent 10px 20px),linear-gradient(150deg,#065f46,#0e7490);
+  box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 10px rgba(255,255,255,.14)}
+.back-card span{background:rgba(18,16,26,.55);padding:14px 18px;border-radius:14px;font-weight:700;font-size:14px}
+.name{text-align:center;font-weight:700;font-size:16px;min-height:22px;margin-bottom:12px}
+.name small{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.hist{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.mini{width:38px;height:52px;border-radius:7px;background:#fffdf8;color:var(--black);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:900;font-size:15px;line-height:1.05}
+.mini.red{color:var(--red)}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:6px 0 10px;text-align:center}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.sticky .inner{max-width:480px;margin:0 auto}
+.link{display:block;text-align:center;margin-top:14px;font-size:12px;color:#7dd3fc}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SUITS = [{ s: '♠', red: false, n: 'Picas' }, { s: '♥', red: true, n: 'Corazones' }, { s: '♦', red: true, n: 'Diamantes' }, { s: '♣', red: false, n: 'Tréboles' }];
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const RANK_NAME = { A: 'As', J: 'Jota', Q: 'Reina', K: 'Rey' };
+const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const S = LS.get('ca_state', null) || { mode: 'deck', jokers: false, deck: [], current: null, hist: [] };
+const $app = document.getElementById('app');
+let anim = false;
+const save = () => LS.set('ca_state', S);
+const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function fullDeck(){
+  const d = [];
+  SUITS.forEach((_, si) => RANKS.forEach(r => d.push({ r, si })));
+  if(S.jokers){ d.push({ r: 'JOKER', si: 0 }); d.push({ r: 'JOKER', si: 1 }); }
+  return d;
+}
+function total(){ return 52 + (S.jokers ? 2 : 0); }
+function newDeck(){ S.deck = shuffle(fullDeck()); S.current = null; S.hist = []; save(); render(); }
+function draw(){
+  let c;
+  if(S.mode === 'deck'){
+    if(!S.deck.length){ newDeck(); return; }
+    c = S.deck.pop();
+  }else{
+    const all = fullDeck(); c = all[Math.floor(Math.random() * all.length)];
+  }
+  S.current = c; S.hist.unshift(c); S.hist = S.hist.slice(0, 12);
+  save(); anim = true; render(); anim = false;
+}
+function cardName(c){
+  if(c.r === 'JOKER') return 'Joker';
+  return (RANK_NAME[c.r] || c.r) + ' de ' + SUITS[c.si].n.toLowerCase();
+}
+function vCard(c){
+  if(c.r === 'JOKER'){
+    const red = SUITS[c.si].red;
+    return `<div class="card joker ${red ? 'red' : ''} ${anim ? 'flip' : ''}" data-a="draw"><div class="corner tl"><b>★</b></div><div class="center" style="display:flex;align-items:center;justify-content:center"><div class="jk">🃏</div><div class="jt">JOKER</div></div><div class="corner br"><b>★</b></div></div>`;
+  }
+  const su = SUITS[c.si], face = ['J','Q','K'].includes(c.r);
+  const mid = face ? `<div class="face">${c.r}<small>${su.s}</small></div>` : `<div class="suit">${su.s}</div>`;
+  return `<div class="card ${su.red ? 'red' : ''} ${anim ? 'flip' : ''}" data-a="draw">
+    <div class="corner tl"><b>${c.r}</b><span>${su.s}</span></div><div class="center">${mid}</div><div class="corner br"><b>${c.r}</b><span>${su.s}</span></div></div>`;
+}
+function vMini(c){
+  if(c.r === 'JOKER') return `<div class="mini ${SUITS[c.si].red ? 'red' : ''}">🃏</div>`;
+  const su = SUITS[c.si];
+  return `<div class="mini ${su.red ? 'red' : ''}">${c.r}<span>${su.s}</span></div>`;
+}
+function render(){
+  if(S.mode === 'deck' && !S.deck.length && !S.current) S.deck = shuffle(fullDeck());
+  const left = S.mode === 'deck' ? `<span class="count">${S.deck.length} de ${total()} en el mazo</span>` : '<span class="count">Con repetición</span>';
+  $app.innerHTML = `<div class="top"><a class="back" href="../">← Juegos</a>${left}</div>
+  <h1>Carta al azar</h1>
+  <div class="seg"><button class="${S.mode === 'deck' ? 'on' : ''}" data-a="mode" data-m="deck">Sin repetir</button><button class="${S.mode === 'free' ? 'on' : ''}" data-a="mode" data-m="free">Con repetición</button></div>
+  <div class="opts"><span>${S.mode === 'deck' ? 'Como sacar de un mazo real' : 'Cualquier carta en cada toque'}</span><button class="toggle ${S.jokers ? 'on' : ''}" data-a="jokers"><i></i>Jokers</button></div>
+  <div class="stage">${S.current ? vCard(S.current) : `<div class="back-card" data-a="draw"><span>Toca para sacar una carta</span></div>`}</div>
+  <div class="name">${S.current ? cardName(S.current) : ''}</div>
+  ${S.hist.length > 1 ? `<div class="eyebrow">Anteriores</div><div class="hist">${S.hist.slice(1).map(vMini).join('')}</div>` : ''}
+  ${S.mode === 'deck' ? `<a class="link" href="#" data-a="reset">Barajar de nuevo</a>` : ''}
+  <div class="sticky"><div class="inner"><button class="btn-main" data-a="draw">${S.mode === 'deck' && !S.deck.length ? 'Se acabó el mazo · barajar' : 'Sacar carta'}</button></div></div>`;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if(!el) return;
+  if(el.tagName === 'A') e.preventDefault();
+  const a = el.dataset.a;
+  if(a === 'draw') draw();
+  if(a === 'mode'){ S.mode = el.dataset.m; if(S.mode === 'deck'){ S.deck = shuffle(fullDeck()); S.current = null; S.hist = []; } save(); render(); }
+  if(a === 'jokers'){ S.jokers = !S.jokers; newDeck(); }
+  if(a === 'reset') newDeck();
+});
+render();
+</script>
+</body>
+</html>
