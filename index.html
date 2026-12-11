@@ -196,6 +196,10 @@ body{background:radial-gradient(900px 520px at 50% -180px,#311a4a 0%,rgba(18,16,
 .podium .pos{font-weight:800;color:var(--muted);width:18px}
 .podium .nm{flex:1;font-weight:700}
 .podium .ct{font-weight:800;font-size:18px}
+.final-banner{display:flex;flex-direction:column;gap:4px;background:linear-gradient(135deg,#3a2f12,#2a1a2c);border:1px solid #7a5a1e;border-radius:16px;padding:12px 14px;margin:12px 0;font-size:13px;color:#ffe3a6}
+.final-banner b{font-size:15px;color:#fff}
+.bonusq.final .bq{color:var(--accent2)}
+.bonusq.final .yes{background:var(--ok);color:#06210f}
 </style>
 </head>
 <body>
@@ -414,10 +418,27 @@ function reveal(){
   }
   const card = { ...g.current, isNew: true };
   g.players.forEach(pl => pl.cards.forEach(c => delete c.isNew));
-  if(ok) p.cards.splice(g.place, 0, card);
+  g.result = { ok, chalOk, finalFor: null, finalDone: null };
+  const receiver = ok ? g.turn : (chalOk ? g.chal : null);
+  if(receiver != null && g.players[receiver].cards.length === g.target - 1){
+    // Carta final: para ganar hay que decir además título y artista, o el año exacto.
+    g.result.finalFor = receiver;
+  }else if(ok) p.cards.splice(g.place, 0, card);
   else if(chalOk) insertSorted(g.players[g.chal].cards, card);
-  g.result = { ok, chalOk };
   g.phase = 'reveal'; save(); render();
+}
+function finalAnswer(yes){
+  const g = S.game, r = g.result; if(!r || r.finalFor == null || r.finalDone) return;
+  if(yes){
+    const pl = g.players[r.finalFor], card = { ...g.current, isNew: true };
+    if(r.finalFor === g.turn && r.ok) pl.cards.splice(g.place, 0, card); else insertSorted(pl.cards, card);
+    r.finalDone = 'yes'; save(); finish();
+  }else{
+    r.finalDone = 'no'; save(); render();
+  }
+}
+function finalBanner(p){
+  return `<div class="final-banner"><b>🏁 ¡Carta final de ${esc(p.name)}!</b><span>Para ganar, además de ubicarla bien, tiene que decir en voz alta el título y el artista, o el año exacto, antes de revelar.</span></div>`;
 }
 function setBonus(val){
   const g = S.game, p = cur();
@@ -439,6 +460,7 @@ function skipSong(){
 }
 function buyCard(){
   const g = S.game, p = cur(); if(p.tokens < 3 || !g.deck.length) return;
+  if(p.cards.length >= g.target - 1){ toast('La última carta no se puede comprar: hay que ganarla.'); return; }
   p.tokens -= 3;
   const c = g.deck.pop();
   g.players.forEach(pl => pl.cards.forEach(x => delete x.isNew));
@@ -580,11 +602,11 @@ function vGame(){
   const top = `<div class="topbar"><div class="who">${esc(g.deckName || '')} · quedan ${g.deck.length}</div><button class="btn-ghost btn-sm" data-a="openDevices">🔊 Parlante</button></div>` + vScore();
   let body = '', bar = '';
   if(g.phase === 'start'){
-    body = turnHead() + `<p style="margin-top:8px">Escucha la canción y ubícala en tu línea de tiempo. Si además dices el título y el artista, ganas una ficha.</p>` + vTimeline(p, 'view');
+    body = turnHead() + (p.cards.length === g.target - 1 ? finalBanner(p) : '') + `<p style="margin-top:8px">Escucha la canción y ubícala en tu línea de tiempo. Si además dices el título y el artista, ganas una ficha.</p>` + vTimeline(p, 'view');
     bar = `<button class="btn-main" data-a="draw">▶ Escuchar canción</button>` +
-      (p.tokens >= 3 ? `<button class="btn-ghost" style="width:100%;margin-top:8px" data-a="buy">Comprar una carta (3 fichas)</button>` : '');
+      (p.tokens >= 3 && p.cards.length < g.target - 1 ? `<button class="btn-ghost" style="width:100%;margin-top:8px" data-a="buy">Comprar una carta (3 fichas)</button>` : '');
   }else if(g.phase === 'place'){
-    body = turnHead() + vMystery() + vTimeline(p, 'place');
+    body = turnHead() + (p.cards.length === g.target - 1 ? finalBanner(p) : '') + vMystery() + vTimeline(p, 'place');
     bar = `<div class="row"><button class="btn-ghost" style="flex:0 0 auto" data-a="skip" ${p.tokens < 1 ? 'disabled' : ''}>Saltar (1 ficha)</button><button class="btn-main" data-a="confirm" ${g.place == null ? 'disabled' : ''}>Confirmar</button></div>`;
   }else if(g.phase === 'challenge'){
     const others = g.players.map((pl, i) => ({ pl, i })).filter(o => o.i !== g.turn && o.pl.tokens > 0);
@@ -594,18 +616,29 @@ function vGame(){
     bar = `<div class="row"><button class="btn-ghost" style="flex:0 0 auto" data-a="noChal">Sin desafío</button><button class="btn-main" data-a="reveal" ${g.chal != null && g.chalPlace == null ? 'disabled' : ''}>Revelar</button></div>`;
   }else if(g.phase === 'reveal'){
     const c = g.current, r = g.result;
-    let v;
-    if(r.ok) v = `<div class="verdict ok">¡Bien! ${esc(p.name)} se queda con la carta.</div>`;
-    else if(r.chalOk) v = `<div class="verdict ch">${esc(p.name)} falló. ${esc(g.players[g.chal].name)} ganó el desafío y se lleva la carta.</div>`;
-    else v = `<div class="verdict bad">No era ahí. La carta se descarta.</div>`;
+    let v, extra;
+    const fin = r.finalFor != null ? g.players[r.finalFor] : null;
+    if(fin && !r.finalDone){
+      v = `<div class="verdict ${r.ok ? 'ok' : 'ch'}">${r.ok ? '¡Bien ubicada!' : esc(p.name) + ' falló y ' + esc(fin.name) + ' ganó el desafío.'} Es la carta final de ${esc(fin.name)}.</div>`;
+      extra = `<div class="bonusq final"><div class="bq">Para ganar: ¿${esc(fin.name)} dijo el título y el artista, o el año exacto?</div>
+        <div class="row"><button class="yes" data-a="finalYes">Sí, ¡gana!</button><button class="no" data-a="finalNo">No</button></div></div>`;
+    }else if(fin && r.finalDone === 'no'){
+      v = `<div class="verdict bad">La ubicó bien, pero le faltó el título y el artista, o el año exacto. La carta se descarta.</div>`;
+      extra = '';
+    }else{
+      if(r.ok) v = `<div class="verdict ok">¡Bien! ${esc(p.name)} se queda con la carta.</div>`;
+      else if(r.chalOk) v = `<div class="verdict ch">${esc(p.name)} falló. ${esc(g.players[g.chal].name)} ganó el desafío y se lleva la carta.</div>`;
+      else v = `<div class="verdict bad">No era ahí. La carta se descarta.</div>`;
+      extra = null;
+    }
     body = `<div class="reveal">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}<div class="in">
       <div class="big" style="color:hsl(${hue(c.year)},75%,62%)">${c.year}</div>
       <div class="song">${esc(c.name)}</div><div class="art">${esc(c.artists)}</div><div class="alb">${esc(c.album)}</div>${v}
-      <div class="bonusq"><div class="bq">¿${esc(p.name)} adivinó el título y el artista?</div>
-        <div class="row"><button class="${g.bonus === true ? 'yes on' : 'yes'}" data-a="bonusYes">Sí (+1 ficha)</button><button class="${g.bonus === false ? 'no on' : 'no'}" data-a="bonusNo">No</button></div></div>
-      </div></div>` + vTimeline(r.ok || !r.chalOk ? p : g.players[g.chal], 'view') +
+      ${extra != null ? extra : `<div class="bonusq"><div class="bq">¿${esc(p.name)} adivinó el título y el artista?</div>
+        <div class="row"><button class="${g.bonus === true ? 'yes on' : 'yes'}" data-a="bonusYes">Sí (+1 ficha)</button><button class="${g.bonus === false ? 'no on' : 'no'}" data-a="bonusNo">No</button></div></div>`}
+      </div></div>` + vTimeline(fin ? fin : (r.ok || !r.chalOk ? p : g.players[g.chal]), 'view') +
       `<p style="margin-top:14px;font-size:13px;text-align:center">¿El año está claramente mal (remasterización, reedición)? <a href="#" data-a="dubious">Descartar esta carta y escuchar otra</a></p>`;
-    bar = `<button class="btn-main" data-a="next">Siguiente turno →</button>`;
+    bar = (fin && !r.finalDone) ? `<button class="btn-main" disabled>Respondan la pregunta de arriba</button>` : `<button class="btn-main" data-a="next">Siguiente turno →</button>`;
   }
   return top + body + `<div class="sticky"><div class="inner">${bar}</div></div>` +
     `<p style="margin-top:28px;font-size:12px;text-align:center"><a href="#" data-a="quit">Terminar partida</a></p>`;
@@ -692,6 +725,8 @@ document.addEventListener('click', e => {
     case 'chalPlace': if(i !== g.place) { g.chalPlace = i; save(); render(); } break;
     case 'noChal': g.chal = null; g.chalPlace = null; reveal(); break;
     case 'reveal': reveal(); break;
+    case 'finalYes': finalAnswer(true); break;
+    case 'finalNo': finalAnswer(false); break;
     case 'bonusYes': setBonus(true); break;
     case 'bonusNo': setBonus(false); break;
     case 'dubious': discardDubious(); break;
