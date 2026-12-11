@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Mazo · juego de cartas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#12101a; --surface:#1d1a28; --surface2:#272337; --line:#36304a;
+  --text:#f3f0ff; --muted:#a59fbf; --accent:#ff5c7a; --accent2:#ffc14d; --ok:#39d98a; --violet:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:radial-gradient(900px 520px at 50% -180px,#3a1638 0%,rgba(18,16,26,0) 70%),var(--bg);background-attachment:fixed;color:var(--text);font-family:Montserrat,system-ui,sans-serif;font-size:15px;line-height:1.45;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 110px}
+a{color:var(--accent2)}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:13px 16px;font-weight:700;color:var(--text);background:var(--surface2);transition:transform .08s,opacity .2s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4}
+.btn-main{background:linear-gradient(135deg,var(--accent),#ff7a5c);color:#fff;width:100%;font-size:16px}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.btn-sm{padding:8px 12px;font-size:13px;border-radius:10px}
+input[type=text]{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--text);font:inherit;padding:12px 14px;border-radius:12px;outline:none;min-width:0}
+input[type=text]:focus{border-color:var(--accent)}
+.back{display:inline-block;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#ff5c7a);display:grid;place-items:center;font-size:22px;box-shadow:0 6px 20px rgba(167,139,250,.35)}
+h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.brand small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:22px 0 10px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.hint{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
+.pin{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pin input{flex:1}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#170d1c;flex:none;font-size:15px}
+.x{width:36px;height:36px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--muted);flex:none;font-size:13px}
+.addp{width:100%;background:transparent;border:1.5px dashed var(--line);color:var(--muted)}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:5}
+.sticky .inner{max-width:520px;margin:0 auto}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+
+/* mesa */
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.count{font-size:13px;color:var(--muted);font-weight:600}
+.count b{color:var(--text)}
+.turn{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.turn small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.turn b{font-size:20px;font-weight:800}
+.stage{position:relative;perspective:1200px;margin:0 auto 6px;width:min(100%,360px,calc(60vh * 720 / 1048));aspect-ratio:720/1048}
+.cardimg{position:absolute;inset:0;width:100%;height:100%;border-radius:6%/4.2%;box-shadow:0 18px 50px rgba(0,0,0,.45);cursor:pointer;object-fit:cover;background:#000}
+.flip{animation:flip .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes flip{0%{transform:rotateY(95deg) scale(.92);opacity:.2}100%{transform:none;opacity:1}}
+.back-card{position:absolute;inset:0;border-radius:6%/4.2%;cursor:pointer;display:grid;place-items:center;text-align:center;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 12px,transparent 12px 24px),linear-gradient(150deg,#6d28d9,#db2777 60%,#f59e0b);
+  box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 0 0 10px rgba(255,255,255,.12)}
+.back-card .mid{background:rgba(18,16,26,.55);backdrop-filter:blur(4px);padding:22px 26px;border-radius:20px}
+.back-card .mid b{display:block;font-size:30px;font-weight:800;letter-spacing:-.5px}
+.back-card .mid span{font-size:13px;color:#f3e8ff;font-weight:600}
+.under{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}
+.drawnby{text-align:center;color:var(--muted);font-size:13px;font-weight:600;min-height:20px}
+
+/* estado */
+.status{display:grid;gap:8px}
+.st{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.st .ic{width:38px;height:38px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-size:18px;flex:none}
+.st .tx{flex:1;min-width:0}
+.st .tx small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.st .tx b{font-size:14px}
+.st .tx input{margin-top:6px;padding:8px 10px;font-size:14px}
+.kings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.kings span{font-size:11px;font-weight:700;text-align:center;padding:6px 4px;border-radius:8px;background:var(--surface2);color:var(--muted);line-height:1.25}
+.kings span.on{background:linear-gradient(135deg,#7f1d1d,#c2410c);color:#fff}
+.kings span em{display:block;font-style:normal;font-weight:600;font-size:10px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.banner{background:linear-gradient(135deg,#7f1d1d,#c2410c);border-radius:18px;padding:14px;margin:12px 0;text-align:center}
+.banner b{display:block;font-size:18px;margin-bottom:4px}
+.banner p{font-size:13px;margin-bottom:10px}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:6px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.end{text-align:center;padding:30px 0 10px}
+.end .big{font-size:64px}
+.end h2{font-size:24px;margin:8px 0}
+.end p{color:var(--muted)}
+.small-link{font-size:12px;text-align:center;margin-top:24px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =====================================================================
+   El Mazo: mazo digital de 56 cartas (A a K en 4 pintas, más 4 Jokers).
+   Cada carta es una imagen en cartas/NN.jpg, en el orden del PDF original.
+   ===================================================================== */
+const TOTAL = 56;
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K','Joker'];
+const KING_PIECE = { 13: 'Dónde', 27: 'Quién', 41: 'Cómo', 55: 'Con quién' };
+const REGLAS = [19, 37];
+const REINAS = [26, 40];
+const AVH = [340, 42, 160, 205, 270, 18, 120, 300, 58, 225];
+
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const S = { screen: 'setup', players: LS.get('mz_players', ['', '']), game: LS.get('mz_game', null), toast: null, anim: false };
+const $app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const img = n => 'cartas/' + String(n).padStart(2, '0') + '.jpg';
+const rankOf = n => RANKS[(n - 1) % 14];
+const shuffle = a => { for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const save = () => LS.set('mz_game', S.game);
+function toast(t){ S.toast = t; render(); clearTimeout(toast._t); toast._t = setTimeout(() => { S.toast = null; render(); }, 3200); }
+function avatar(name, i, size){
+  const ini = (name || '?').trim().charAt(0).toUpperCase() || '?';
+  return `<span class="av" style="background:hsl(${AVH[i % AVH.length]},80%,68%)${size ? `;width:${size}px;height:${size}px;font-size:${Math.round(size * .4)}px` : ''}">${esc(ini)}</span>`;
+}
+function preload(n){ if(n){ const i = new Image(); i.src = img(n); } }
+
+/* ---------- lógica ---------- */
+function newGame(){
+  const players = S.players.map(p => p.trim()).filter(Boolean);
+  LS.set('mz_players', S.players);
+  const deck = shuffle(Array.from({ length: TOTAL }, (_, i) => i + 1));
+  S.game = { players, turn: 0, deck, drawn: [], current: null, by: null, kings: [], kingsDone: false, diez: null, reina: null, regla: null, passes: [] };
+  save(); S.screen = 'game'; render(); preload(deck[deck.length - 1]);
+}
+const who = () => S.game.players.length ? S.game.players[S.game.turn] : null;
+function draw(){
+  const g = S.game;
+  if(!g.deck.length){ S.screen = 'end'; render(); return; }
+  const n = g.deck.pop(), by = who();
+  g.current = n; g.by = by; g.drawn.push(n);
+  const r = rankOf(n);
+  if(KING_PIECE[n]){ g.kings.push({ n, piece: KING_PIECE[n], by }); }
+  if(r === '10') g.diez = { by };
+  if(REINAS.includes(n)) g.reina = { by };
+  if(REGLAS.includes(n)) g.regla = { by, text: '' };
+  if(r === 'Joker') g.passes.push({ n, by });
+  if(g.players.length) g.turn = (g.turn + 1) % g.players.length;
+  save(); S.anim = true; render(); S.anim = false;
+  preload(g.deck[g.deck.length - 1]);
+}
+function usePass(k){
+  const g = S.game, p = g.passes[k]; if(!p) return;
+  g.passes.splice(k, 1);
+  g.deck.splice(Math.floor(Math.random() * (g.deck.length + 1)), 0, p.n);
+  save(); toast('Free Pass usado' + (p.by ? ' por ' + p.by : '') + '. El Joker volvió al mazo.');
+}
+
+/* ---------- vistas ---------- */
+function vSetup(){
+  const rows = S.players.map((p, i) => `<div class="pin">${avatar(p || String(i + 1), i)}<input type="text" data-pi="${i}" value="${esc(p)}" placeholder="Jugador ${i + 1}" autocomplete="off">${S.players.length > 1 ? `<button class="x" data-a="del" data-i="${i}">✕</button>` : ''}</div>`).join('');
+  return `<a class="back" href="../">← Todos los juegos</a>
+  <div class="brand"><div class="logo">🃏</div><div><h1>El Mazo</h1><small>56 cartas · saca una y cumple lo que dice</small></div></div>
+  ${S.game && S.game.deck.length && S.game.drawn.length ? `<div class="box"><b>Hay un mazo a medio jugar</b><p class="hint" style="margin-top:4px">Quedan ${S.game.deck.length} cartas.</p><button class="btn-main" style="margin-top:10px" data-a="resume">Seguir jugando</button></div>` : ''}
+  <div class="eyebrow">Jugadores (opcional)</div>
+  <div class="box">${rows}${S.players.length < 16 ? '<button class="addp btn-sm" data-a="add">+ Agregar jugador</button>' : ''}
+  <p class="hint">Si escriben los nombres, el juego indica a quién le toca sacar y recuerda quién tiene el 10, la Reina, cada Rey y los Free Pass. Si los dejan vacíos, se juega igual.</p></div>
+  <p class="hint" style="text-align:center">Juego para mayores de 18. Tomen con responsabilidad y nadie maneja después.</p>
+  <div class="sticky"><div class="inner"><button class="btn-main" data-a="start">Barajar y empezar</button></div></div>`;
+}
+function vStatus(){
+  const g = S.game, items = [];
+  const slots = ['Dónde', 'Quién', 'Cómo', 'Con quién'].map(piece => {
+    const k = g.kings.find(x => x.piece === piece);
+    return `<span class="${k ? 'on' : ''}">${piece}<em>${k ? esc(k.by || '✓') : '—'}</em></span>`;
+  }).join('');
+  items.push(`<div class="st"><span class="ic">👑</span><div class="tx"><small>Reyes · ${g.kings.length}/4</small><div class="kings">${slots}</div></div></div>`);
+  if(g.diez) items.push(`<div class="st"><span class="ic">🔟</span><div class="tx"><small>El 10 lo tiene</small><b>${esc(g.diez.by || 'Quien sacó el último 10')}</b></div></div>`);
+  if(g.reina) items.push(`<div class="st"><span class="ic">👸</span><div class="tx"><small>Reina del juego</small><b>${esc(g.reina.by || 'Quien sacó la última Reina')}</b></div></div>`);
+  if(g.regla) items.push(`<div class="st"><span class="ic">📜</span><div class="tx"><small>Regla vigente${g.regla.by ? ' · la puso ' + esc(g.regla.by) : ''}</small><input type="text" id="regla" value="${esc(g.regla.text)}" placeholder="Escriban aquí la regla"></div></div>`);
+  g.passes.forEach((p, k) => items.push(`<div class="st"><span class="ic">🃏</span><div class="tx"><small>Free Pass guardado</small><b>${esc(p.by || 'Sin nombre')}</b></div><button class="btn-sm" data-a="pass" data-i="${k}">Usar</button></div>`));
+  return `<div class="eyebrow">En juego</div><div class="status">${items.join('')}</div>`;
+}
+function vGame(){
+  const g = S.game, next = who();
+  const kingsBanner = g.kings.length === 4 && !g.kingsDone ? `<div class="banner"><b>👑 ¡Salieron los 4 Reyes!</b>
+    <p>${g.kings.map(k => `${k.piece}: <strong>${esc(k.by || '?')}</strong>`).join(' · ')}</p>
+    <button class="btn-sm" style="background:#fff;color:#7f1d1d" data-a="kingsDone">Listo, ya se cumplió</button></div>` : '';
+  const stage = g.current
+    ? `<img class="cardimg ${S.anim ? 'flip' : ''}" src="${img(g.current)}" alt="Carta ${rankOf(g.current)}" data-a="draw">`
+    : `<div class="back-card" data-a="draw"><div class="mid"><b>El Mazo</b><span>Toca para sacar la primera carta</span></div></div>`;
+  return `<div class="top"><a class="back" style="margin:0" href="../">← Juegos</a><span class="count"><b>${g.deck.length}</b> de ${TOTAL} en el mazo</span></div>
+    ${next ? `<div class="turn">${avatar(next, g.turn, 40)}<div><small>Saca la siguiente</small><b>${esc(next)}</b></div></div>` : ''}
+    ${kingsBanner}
+    <div class="stage">${stage}</div>
+    <div class="drawnby">${g.current && g.by ? `Carta de ${esc(g.by)}` : g.current ? 'Toca la carta para sacar otra' : ''}</div>
+    ${vStatus()}
+    <p class="small-link"><a href="#" data-a="restart">Barajar de nuevo</a> · <a href="#" data-a="setup">Cambiar jugadores</a></p>
+    <div class="sticky"><div class="inner"><button class="btn-main" data-a="draw">${g.deck.length ? (g.current ? 'Sacar siguiente carta' : 'Sacar carta') : 'Se acabó el mazo'}</button></div></div>`;
+}
+function vEnd(){
+  return `<div class="end"><div class="big">🎉</div><h2>¡Se acabó el mazo!</h2><p>Salieron las ${TOTAL} cartas.</p></div>
+    <div class="stack" style="display:grid;gap:10px;margin-top:20px"><button class="btn-main" data-a="start">Barajar y jugar otra vez</button>
+    <button class="btn-ghost" data-a="setup">Cambiar jugadores</button></div>
+    <p class="small-link"><a href="../">← Todos los juegos</a></p>`;
+}
+function render(){
+  const v = S.screen === 'game' ? vGame() : S.screen === 'end' ? vEnd() : vSetup();
+  $app.innerHTML = v + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : '');
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('input', e => {
+  const i = e.target.dataset && e.target.dataset.pi;
+  if(i != null){ S.players[+i] = e.target.value; const av = e.target.parentNode.querySelector('.av'); if(av) av.textContent = (e.target.value.trim().charAt(0) || String(+i + 1)).toUpperCase(); }
+  if(e.target.id === 'regla' && S.game && S.game.regla){ S.game.regla.text = e.target.value; save(); }
+});
+let confirmArmed = null;
+function confirm2(key, msg){
+  if(confirmArmed === key){ confirmArmed = null; return true; }
+  confirmArmed = key; toast(msg); setTimeout(() => { if(confirmArmed === key) confirmArmed = null; }, 4000); return false;
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if(!el) return;
+  const a = el.dataset.a, i = el.dataset.i != null ? +el.dataset.i : null;
+  if(el.tagName === 'A') e.preventDefault();
+  switch(a){
+    case 'add': S.players.push(''); render(); break;
+    case 'del': S.players.splice(i, 1); render(); break;
+    case 'start': newGame(); window.scrollTo(0, 0); break;
+    case 'resume': S.screen = 'game'; render(); break;
+    case 'draw': draw(); break;
+    case 'pass': usePass(i); break;
+    case 'kingsDone': S.game.kingsDone = true; save(); render(); break;
+    case 'restart': if(confirm2('restart', 'Toca "Barajar de nuevo" otra vez para confirmar.')) newGame(); break;
+    case 'setup': S.screen = 'setup'; render(); window.scrollTo(0, 0); break;
+  }
+});
+
+if(S.game && S.game.deck.length && S.game.drawn.length) S.screen = 'game';
+render();
+</script>
+</body>
+</html>
