@@ -36,6 +36,10 @@ h1 span{background:linear-gradient(90deg,#ff5c7a,#ffc14d);-webkit-background-cli
 .cards i:nth-child(1){left:10px;transform:rotate(-14deg)}
 .cards i:nth-child(2){left:43px;transform:rotate(-2deg);top:2px;color:#111}
 .cards i:nth-child(3){left:76px;transform:rotate(12deg);color:#7c3aed}
+.impostor .art{background:radial-gradient(circle at 50% 35%,#b91c1c 0,#450a0a 70%)}
+.masks{display:flex;gap:14px;align-items:flex-end}
+.masks i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:26px;background:#f3f0ff;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.masks i.bad{width:76px;height:76px;font-size:38px;background:#111;border:3px solid #ef4444}
 .carta .art{background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px),linear-gradient(150deg,#065f46,#0e7490)}
 .dados .art{background:radial-gradient(circle at 50% 30%,#1f6b47,#0f3b28 75%)}
 .pc{width:74px;height:104px;border-radius:10px;background:#fffdf8;box-shadow:0 10px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d6243f;font-weight:800;font-size:44px;line-height:1;transform:rotate(-6deg)}
@@ -74,6 +78,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
   <a class="game mazo" href="mazo/">
     <div class="art"><span class="tag">🔞 Para la previa</span><div class="cards"><i>♥</i><i>K</i><i>🃏</i></div></div>
     <div class="info"><div><b>El Mazo</b><small>56 cartas con desafíos. Saca una, cumple lo que dice y pasa el teléfono.</small></div><span class="go">→</span></div>
+  </a>
+
+  <a class="game impostor" href="impostor/">
+    <div class="art"><span class="tag">🕵️ De 3 a 12 jugadores</span><div class="masks"><i>🙂</i><i class="bad">🕵️</i><i>🙂</i></div></div>
+    <div class="info"><div><b>El Impostor</b><small>Todos saben la palabra secreta menos uno. Den pistas y descubran quién miente.</small></div><span class="go">→</span></div>
   </a>
 
   <div class="grid2">
