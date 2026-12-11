@@ -186,7 +186,8 @@ body{background:radial-gradient(900px 520px at 50% -180px,#311a4a 0%,rgba(18,16,
 .slot.sel{border:none;background:linear-gradient(135deg,var(--accent),#ff7a5c);color:#fff;padding:13px;font-size:13px;box-shadow:0 6px 18px rgba(255,92,122,.35)}
 .slot.chal{border:none;background:linear-gradient(135deg,#3aa0ff,#6ec8ff);color:#06213a;padding:13px;font-size:13px}
 .slot.sel.locked{opacity:.5}
-.reveal{animation:flip .6s ease;border-radius:22px}
+.reveal{border-radius:22px}
+.reveal.flip{animation:flip .6s ease}
 @keyframes flip{0%{transform:perspective(900px) rotateY(80deg);opacity:0}100%{transform:none;opacity:1}}
 .reveal .big{font-size:60px;letter-spacing:-1px}
 /* final */
@@ -200,6 +201,13 @@ body{background:radial-gradient(900px 520px at 50% -180px,#311a4a 0%,rgba(18,16,
 .final-banner b{font-size:15px;color:#fff}
 .bonusq.final .bq{color:var(--accent2)}
 .bonusq.final .yes{background:var(--ok);color:#06210f}
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.who{display:flex;align-items:center;gap:8px;padding:8px 10px;text-align:left;font-size:13px;border:2px solid transparent}
+.who .av{width:28px;height:28px;font-size:12px}
+.who small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.who.on{border-color:var(--ok);background:#16261f}
+.who.none{justify-content:center;color:var(--muted)}
+.who.none.on{border-color:var(--muted);background:var(--surface2);color:var(--text)}
 </style>
 </head>
 <body>
@@ -397,7 +405,7 @@ function insertSorted(cards, card){
 function draw(){
   const g = S.game;
   if(!g.deck.length){ finish(); return false; }
-  g.current = g.deck.pop(); g.place = null; g.chal = null; g.chalPlace = null; g.result = null; g.bonus = null; g.snap = null;
+  g.current = g.deck.pop(); g.place = null; g.chal = null; g.chalPlace = null; g.result = null; g.bon = {}; g.bonGiven = {}; g.snap = null; g.flipped = false;
   g.phase = 'place'; save(); render(); play(g.current.uri);
   return true;
 }
@@ -440,13 +448,33 @@ function finalAnswer(yes){
 function finalBanner(p){
   return `<div class="final-banner"><b>🏁 ¡Carta final de ${esc(p.name)}!</b><span>Para ganar, además de ubicarla bien, tiene que decir en voz alta el título y el artista, o el año exacto, antes de revelar.</span></div>`;
 }
-function setBonus(val){
-  const g = S.game, p = cur();
-  if(g.bonus === val) return;
-  if(val && p.tokens >= MAX_TOKENS){ toast('Ya tiene el máximo de ' + MAX_TOKENS + ' fichas.'); g.bonus = false; save(); render(); return; }
-  if(g.bonus === true) p.tokens -= 1;
-  if(val) p.tokens += 1;
-  g.bonus = val; save(); render();
+// g.bon[kind]: índice del jugador que acertó (título y artista, o álbum), -1 si nadie, null sin responder.
+const BONUS = { title: '¿Quién dijo bien el título y el artista?', album: '¿Quién dijo bien el álbum?' };
+function setBonus(kind, idx){
+  const g = S.game;
+  g.bon = g.bon || {}; g.bonGiven = g.bonGiven || {};
+  if(g.bon[kind] === idx) return;
+  const prev = g.bon[kind];
+  if(typeof prev === 'number' && prev >= 0 && g.bonGiven[kind]) g.players[prev].tokens -= 1;
+  g.bonGiven[kind] = false;
+  if(idx >= 0){
+    const pl = g.players[idx];
+    if(pl.tokens >= MAX_TOKENS) toast(pl.name + ' ya tiene el máximo de ' + MAX_TOKENS + ' fichas.');
+    else { pl.tokens += 1; g.bonGiven[kind] = true; }
+  }
+  g.bon[kind] = idx; save(); render();
+}
+function vBonusQ(kind){
+  const g = S.game, sel = (g.bon || {})[kind];
+  const order = [g.turn, ...g.players.map((_, i) => i).filter(i => i !== g.turn)];
+  return `<div class="bq">${BONUS[kind]}</div>
+    <div class="who-grid">${order.map(i => `<button class="who ${sel === i ? 'on' : ''}" data-a="bonusWho" data-k="${kind}" data-i="${i}">${avatar(g.players[i].name, i)}<span>${esc(g.players[i].name)}${i === g.turn ? '<small>en turno</small>' : ''}</span></button>`).join('')}
+    <button class="who none ${sel === -1 ? 'on' : ''}" data-a="bonusWho" data-k="${kind}" data-i="-1"><span>Nadie</span></button></div>`;
+}
+function vBonus(){
+  const g = S.game;
+  return `<div class="bonusq">${vBonusQ('title')}${g.current && g.current.album ? `<div style="height:16px"></div>${vBonusQ('album')}` : ''}
+    <p class="hint" style="margin-top:10px">Cada acierto vale 1 ficha. Primero responde el jugador en turno; si no sabe, pueden decirlo los demás.</p></div>`;
 }
 function discardDubious(){
   const g = S.game;
@@ -565,7 +593,7 @@ function slotLabel(cards, i){
 }
 function vTimeline(p, mode){
   const g = S.game, cards = p.cards;
-  const card = c => `<div class="card ${c.isNew ? 'new' : ''}" style="--hh:${hue(c.year)}"><div class="yr">${c.year}</div><div class="t">${esc(c.name)}<small>${esc(c.artists)}</small></div></div>`;
+  const card = c => `<div class="card ${c.isNew && !S.noPop ? 'new' : ''}" style="--hh:${hue(c.year)}"><div class="yr">${c.year}</div><div class="t">${esc(c.name)}<small>${esc(c.artists)}</small></div></div>`;
   const slot = i => {
     if(mode === 'place') return `<button class="slot ${g.place === i ? 'sel' : ''}" data-a="place" data-i="${i}">${g.place === i ? '● ' : ''}${slotLabel(cards, i)}</button>`;
     if(mode === 'challenge'){
@@ -598,6 +626,7 @@ function turnHead(title){
   return `<div class="turnhead">${avatar(cur().name, g.turn)}<div><small>${esc(title || 'Turno de')}</small><b>${esc(cur().name)}</b></div></div>`;
 }
 function vGame(){
+  S.noPop = false;
   const g = S.game, p = cur();
   const top = `<div class="topbar"><div class="who">${esc(g.deckName || '')} · quedan ${g.deck.length}</div><button class="btn-ghost btn-sm" data-a="openDevices">🔊 Parlante</button></div>` + vScore();
   let body = '', bar = '';
@@ -631,11 +660,11 @@ function vGame(){
       else v = `<div class="verdict bad">No era ahí. La carta se descarta.</div>`;
       extra = null;
     }
-    body = `<div class="reveal">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}<div class="in">
+    const flipCls = g.flipped ? '' : ' flip'; S.noPop = !!g.flipped; g.flipped = true;
+    body = `<div class="reveal${flipCls}">${c.img ? `<img src="${esc(c.img)}" alt="">` : ''}<div class="in">
       <div class="big" style="color:hsl(${hue(c.year)},75%,62%)">${c.year}</div>
       <div class="song">${esc(c.name)}</div><div class="art">${esc(c.artists)}</div><div class="alb">${esc(c.album)}</div>${v}
-      ${extra != null ? extra : `<div class="bonusq"><div class="bq">¿${esc(p.name)} adivinó el título y el artista?</div>
-        <div class="row"><button class="${g.bonus === true ? 'yes on' : 'yes'}" data-a="bonusYes">Sí (+1 ficha)</button><button class="${g.bonus === false ? 'no on' : 'no'}" data-a="bonusNo">No</button></div></div>`}
+      ${extra != null ? extra : vBonus()}
       </div></div>` + vTimeline(fin ? fin : (r.ok || !r.chalOk ? p : g.players[g.chal]), 'view') +
       `<p style="margin-top:14px;font-size:13px;text-align:center">¿El año está claramente mal (remasterización, reedición)? <a href="#" data-a="dubious">Descartar esta carta y escuchar otra</a></p>`;
     bar = (fin && !r.finalDone) ? `<button class="btn-main" disabled>Respondan la pregunta de arriba</button>` : `<button class="btn-main" data-a="next">Siguiente turno →</button>`;
@@ -727,8 +756,7 @@ document.addEventListener('click', e => {
     case 'reveal': reveal(); break;
     case 'finalYes': finalAnswer(true); break;
     case 'finalNo': finalAnswer(false); break;
-    case 'bonusYes': setBonus(true); break;
-    case 'bonusNo': setBonus(false); break;
+    case 'bonusWho': setBonus(el.dataset.k, i); break;
     case 'dubious': discardDubious(); break;
     case 'next': nextTurn(); break;
     case 'quit': if(confirmQuit()) { finish(); } break;
