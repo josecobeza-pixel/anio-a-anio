@@ -124,10 +124,19 @@ function vMini(c){
   const su = SUITS[c.si];
   return `<div class="mini ${su.red ? 'red' : ''}">${c.r}<span>${su.s}</span></div>`;
 }
+
+/* ---------- reiniciar (doble toque para confirmar) ---------- */
+let rstArmed = false, rstTimer = null;
+function rstBtn(){ return `<button class="rst ${rstArmed ? 'armed' : ''}" data-a="restart">${rstArmed ? 'Toca otra vez' : '↺ Reiniciar'}</button>`; }
+function askRestart(doIt){
+  if(rstArmed){ rstArmed = false; clearTimeout(rstTimer); doIt(); return; }
+  rstArmed = true; render();
+  clearTimeout(rstTimer); rstTimer = setTimeout(() => { rstArmed = false; render(); }, 4000);
+}
 function render(){
   if(S.mode === 'deck' && !S.deck.length && !S.current) S.deck = shuffle(fullDeck());
-  const left = S.mode === 'deck' ? `<span class="count">${S.deck.length} de ${total()} en el mazo</span>` : '<span class="count">Con repetición</span>';
-  $app.innerHTML = `<div class="top"><a class="back" href="../">← Juegos</a>${left}</div>
+  const left = S.mode === 'deck' ? `<span class="count">${S.deck.length}/${total()}</span>` : '';
+  $app.innerHTML = `<div class="top"><a class="back" href="../">← Juegos</a><div style="display:flex;align-items:center;gap:10px">${left}${rstBtn()}</div></div>
   <h1>Carta al azar</h1>
   <div class="seg"><button class="${S.mode === 'deck' ? 'on' : ''}" data-a="mode" data-m="deck">Sin repetir</button><button class="${S.mode === 'free' ? 'on' : ''}" data-a="mode" data-m="free">Con repetición</button></div>
   <div class="opts"><span>${S.mode === 'deck' ? 'Como sacar de un mazo real' : 'Cualquier carta en cada toque'}</span><button class="toggle ${S.jokers ? 'on' : ''}" data-a="jokers"><i></i>Jokers</button></div>
@@ -145,6 +154,7 @@ document.addEventListener('click', e => {
   if(a === 'mode'){ S.mode = el.dataset.m; if(S.mode === 'deck'){ S.deck = shuffle(fullDeck()); S.current = null; S.hist = []; } save(); render(); }
   if(a === 'jokers'){ S.jokers = !S.jokers; newDeck(); }
   if(a === 'reset') newDeck();
+  if(a === 'restart') askRestart(() => { if(S.mode === 'deck') newDeck(); else { S.current = null; S.hist = []; save(); render(); } });
 });
 render();
 </script>

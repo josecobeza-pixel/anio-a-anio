@@ -236,10 +236,19 @@ function vFree(){
     <div class="sticky"><div class="inner"><button class="btn-main" data-a="rollBoth" ${rolling ? 'disabled' : ''}>🎲 Lanzar dados</button></div></div>`;
 }
 
+
+/* ---------- reiniciar (doble toque para confirmar) ---------- */
+let rstArmed = false, rstTimer = null;
+function rstBtn(){ return `<button class="rst ${rstArmed ? 'armed' : ''}" data-a="restart">${rstArmed ? 'Toca otra vez' : '↺ Reiniciar'}</button>`; }
+function askRestart(doIt){
+  if(rstArmed){ rstArmed = false; clearTimeout(rstTimer); doIt(); return; }
+  rstArmed = true; render();
+  clearTimeout(rstTimer); rstTimer = setTimeout(() => { rstArmed = false; render(); }, 4000);
+}
 let toastMsg = null;
 function toast(t){ toastMsg = t; render(); clearTimeout(toast._t); toast._t = setTimeout(() => { toastMsg = null; render(); }, 2800); }
 function render(){
-  $app.innerHTML = (toastMsg ? `<div class="toast">${esc(toastMsg)}</div>` : '') + `<div class="top"><a class="back" href="../">← Juegos</a></div>
+  $app.innerHTML = (toastMsg ? `<div class="toast">${esc(toastMsg)}</div>` : '') + `<div class="top"><a class="back" href="../">← Juegos</a>${rstBtn()}</div>
     <h1>${S.mode === 'chumingo' ? 'Chumingo' : 'Dados'}</h1>
     <div class="seg"><button class="${S.mode === 'chumingo' ? 'on' : ''}" data-a="mode" data-m="chumingo">🍻 Chumingo</button><button class="${S.mode === 'free' ? 'on' : ''}" data-a="mode" data-m="free">🎲 Dos dados juntos</button></div>
     ${S.mode === 'chumingo' ? vChumingo() : vFree()}`;
@@ -258,6 +267,10 @@ document.addEventListener('click', e => {
     case 'bet': placeBet(el.dataset.b); break;
     case 'next': nextTurn(); break;
     case 'rollBoth': rollBoth(); break;
+    case 'restart': if(rolling) break; askRestart(() => {
+      if(S.mode === 'chumingo'){ S.hist = []; S.turn = 0; S.phase = 'first'; S.a = null; S.b = null; S.bet = null; }
+      else S.free = { a: null, b: null, hist: [] };
+      save(); toast('Juego reiniciado.'); }); break;
     case 'rules': S.showRules = !S.showRules; save(); render(); break;
     case 'players': if(!S.players.length) S.players = ['', '']; S.showPlayers = !S.showPlayers; if(!S.showPlayers) S.players = S.players.filter(p => p.trim()); S.turn = 0; save(); render(); break;
     case 'add': if(!S.players.length) S.players = ['', '']; S.players.push(''); render(); break;

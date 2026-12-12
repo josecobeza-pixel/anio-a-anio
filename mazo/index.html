@@ -171,6 +171,15 @@ function usePass(k){
 }
 
 /* ---------- vistas ---------- */
+
+/* ---------- reiniciar (doble toque para confirmar) ---------- */
+let rstArmed = false, rstTimer = null;
+function rstBtn(){ return `<button class="rst ${rstArmed ? 'armed' : ''}" data-a="restart">${rstArmed ? 'Toca otra vez' : '↺ Reiniciar'}</button>`; }
+function askRestart(doIt){
+  if(rstArmed){ rstArmed = false; clearTimeout(rstTimer); doIt(); return; }
+  rstArmed = true; render();
+  clearTimeout(rstTimer); rstTimer = setTimeout(() => { rstArmed = false; render(); }, 4000);
+}
 function vSetup(){
   const rows = S.players.map((p, i) => `<div class="pin">${avatar(p || String(i + 1), i)}<input type="text" data-pi="${i}" value="${esc(p)}" placeholder="Jugador ${i + 1}" autocomplete="off">${S.players.length > 1 ? `<button class="x" data-a="del" data-i="${i}">✕</button>` : ''}</div>`).join('');
   return `<a class="back" href="../">← Todos los juegos</a>
@@ -203,13 +212,13 @@ function vGame(){
   const stage = g.current
     ? `<img class="cardimg ${S.anim ? 'flip' : ''}" src="${img(g.current)}" alt="Carta ${rankOf(g.current)}" data-a="draw">`
     : `<div class="back-card" data-a="draw"><div class="mid"><b>El Mazo</b><span>Toca para sacar la primera carta</span></div></div>`;
-  return `<div class="top"><a class="back" style="margin:0" href="../">← Juegos</a><span class="count"><b>${g.deck.length}</b> de ${TOTAL} en el mazo</span></div>
+  return `<div class="top"><a class="back" style="margin:0" href="../">← Juegos</a><span class="count"><b>${g.deck.length}</b>/${TOTAL}</span>${rstBtn()}</div>
     ${next ? `<div class="turn">${avatar(next, g.turn, 40)}<div><small>Saca la siguiente</small><b>${esc(next)}</b></div></div>` : ''}
     ${kingsBanner}
     <div class="stage">${stage}</div>
     <div class="drawnby">${g.current && g.by ? `Carta de ${esc(g.by)}` : g.current ? 'Toca la carta para sacar otra' : ''}</div>
     ${vStatus()}
-    <p class="small-link"><a href="#" data-a="restart">Barajar de nuevo</a> · <a href="#" data-a="setup">Cambiar jugadores</a></p>
+    <p class="small-link"><a href="#" data-a="setup">Cambiar jugadores</a></p>
     <div class="sticky"><div class="inner"><button class="btn-main" data-a="draw">${g.deck.length ? (g.current ? 'Sacar siguiente carta' : 'Sacar carta') : 'Se acabó el mazo'}</button></div></div>`;
 }
 function vEnd(){
@@ -246,7 +255,7 @@ document.addEventListener('click', e => {
     case 'draw': draw(); break;
     case 'pass': usePass(i); break;
     case 'kingsDone': S.game.kingsDone = true; save(); render(); break;
-    case 'restart': if(confirm2('restart', 'Toca "Barajar de nuevo" otra vez para confirmar.')) newGame(); break;
+    case 'restart': askRestart(() => { newGame(); toast('Mazo barajado de nuevo. ¡A empezar!'); }); break;
     case 'setup': S.screen = 'setup'; render(); window.scrollTo(0, 0); break;
   }
 });

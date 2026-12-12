@@ -424,8 +424,28 @@ function newGame(){
   const players = S.players.map((p, i) => ({ name: (p.name || '').trim() || ('Jugador ' + (i + 1)), cards: [], tokens: S.startTokens }));
   players.forEach(p => p.cards.push(deck.pop()));
   S.game = { players, deck, turn: 0, target: S.target, deviceId: S.deviceId, phase: 'start',
-    current: null, place: null, chals: [], chalSel: null, chal: null, result: null, bonus: false, snap: null, playing: false, deckName: S.deckName };
+    current: null, place: null, chals: [], chalSel: null, chal: null, result: null, bonus: false, snap: null, playing: false, deckName: S.deckName,
+    full: S.deck.slice(), startTokens: S.startTokens };
   save(); go('game');
+}
+
+/* ---------- reiniciar (doble toque para confirmar) ---------- */
+let rstArmed = false, rstTimer = null;
+function rstBtn(){ return `<button class="rst ${rstArmed ? 'armed' : ''}" data-a="restart">${rstArmed ? 'Toca otra vez' : '↺ Reiniciar'}</button>`; }
+function askRestart(doIt){
+  if(rstArmed){ rstArmed = false; clearTimeout(rstTimer); doIt(); return; }
+  rstArmed = true; render();
+  clearTimeout(rstTimer); rstTimer = setTimeout(() => { rstArmed = false; render(); }, 4000);
+}
+function restartGame(){
+  const g = S.game; if(!g) return;
+  if(g.playing) pause();
+  const full = (g.full && g.full.length) ? g.full : (S.deck.length ? S.deck : null);
+  if(!full){ toast('No pude reiniciar: vuelve a elegir la playlist.'); return; }
+  S.deck = full.slice(); S.deckName = g.deckName;
+  S.players = g.players.map(p => ({ name: p.name }));
+  S.target = g.target; if(g.startTokens != null) S.startTokens = g.startTokens; S.deviceId = g.deviceId;
+  newGame(); toast('Partida reiniciada con los mismos jugadores.');
 }
 const cur = () => S.game.players[S.game.turn];
 function fits(cards, pos, y){
@@ -663,7 +683,7 @@ function turnHead(title){
 function vGame(){
   S.noPop = false;
   const g = S.game, p = cur();
-  const top = `<div class="topbar"><div class="who"><a href="../" style="color:var(--muted);text-decoration:none">← Juegos</a> · ${esc(g.deckName || '')} · quedan ${g.deck.length}</div><button class="btn-ghost btn-sm" data-a="openDevices">🔊 Parlante</button></div>` + vScore();
+  const top = `<div class="topbar"><div class="who"><a href="../" style="color:var(--muted);text-decoration:none">← Juegos</a> · ${esc(g.deckName || '')} · quedan ${g.deck.length}</div><div style="display:flex;gap:6px;flex:none">${rstBtn()}<button class="btn-ghost btn-sm" data-a="openDevices" title="Dónde suena">🔊</button></div></div>` + vScore();
   let body = '', bar = '';
   if(g.phase === 'start'){
     body = turnHead() + (p.cards.length === g.target - 1 ? finalBanner(p) : '') + `<p style="margin-top:8px">Escucha la canción y ubícala en tu línea de tiempo. Si además dices el título y el artista, ganas una ficha.</p>` + vTimeline(p, 'view');
@@ -812,6 +832,7 @@ document.addEventListener('click', e => {
     case 'bonusWho': setBonus(el.dataset.k, i); break;
     case 'dubious': discardDubious(); break;
     case 'next': nextTurn(); break;
+    case 'restart': askRestart(restartGame); break;
     case 'quit': if(confirmQuit()) { finish(); } break;
     case 'changePl': if(S.game && S.game.playing) pause(); S.game = null; save(); go('playlist'); if(!DEMO) loadPlaylists(); break;
     case 'again': S.game = null; save(); go(S.deck.length ? 'players' : 'playlist'); if(!S.deck.length && !DEMO) loadPlaylists(); break;

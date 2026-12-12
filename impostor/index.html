@@ -115,6 +115,7 @@ p.lead{color:var(--muted);margin-bottom:16px}
 .score .r .pt{font-weight:900;font-size:18px}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .small-link{font-size:12px;text-align:center;margin-top:22px}
+.toprow{display:flex;justify-content:flex-end;margin-bottom:6px}
 </style>
 <script>document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},1000);</script>
 <link rel="stylesheet" href="../theme.css">
@@ -233,6 +234,15 @@ function finishRound(impGuessed){
   S.screen = 'result';
 }
 
+
+/* ---------- reiniciar (doble toque para confirmar) ---------- */
+let rstArmed = false, rstTimer = null;
+function rstBtn(){ return `<button class="rst ${rstArmed ? 'armed' : ''}" data-a="restart">${rstArmed ? 'Toca otra vez' : '↺ Reiniciar'}</button>`; }
+function askRestart(doIt){
+  if(rstArmed){ rstArmed = false; clearTimeout(rstTimer); doIt(); return; }
+  rstArmed = true; render();
+  clearTimeout(rstTimer); rstTimer = setTimeout(() => { rstArmed = false; render(); }, 4000);
+}
 /* ---------- vistas ---------- */
 function vSetup(){
   const rows = S.players.map((p, i) => `<div class="pin">${avatar(p || String(i + 1), i)}<input type="text" data-pi="${i}" value="${esc(p)}" placeholder="Jugador ${i + 1}" autocomplete="off">${S.players.length > 3 ? `<button class="x" data-a="del" data-i="${i}">✕</button>` : ''}</div>`).join('');
@@ -311,7 +321,7 @@ function vResult(){
     <div class="sticky"><div class="inner"><button class="btn-main" data-a="start">Nueva ronda</button></div></div>`;
 }
 function render(){
-  const v = { setup: vSetup, deal: vDeal, clues: vClues, vote: vVote, guess: vGuess, result: vResult }[S.screen]();
+  const v = (S.screen !== 'setup' ? `<div class="toprow">${rstBtn()}</div>` : '') + { setup: vSetup, deal: vDeal, clues: vClues, vote: vVote, guess: vGuess, result: vResult }[S.screen]();
   $app.innerHTML = v + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : '');
 }
 
@@ -346,6 +356,7 @@ document.addEventListener('click', e => {
       if(armed === 'scores'){ armed = null; S.scores = {}; LS.set('im_scores', {}); render(); }
       else { armed = 'scores'; toast('Toca "Reiniciar puntaje" otra vez para confirmar.'); setTimeout(() => armed = null, 4000); }
       break;
+    case 'restart': askRestart(() => { stopTimer(); S.left = 0; S.scores = {}; LS.set('im_scores', {}); startRound(); toast('Juego reiniciado: puntaje en cero y nuevas palabras.'); }); break;
     case 'home': stopTimer(); S.left = 0; S.screen = 'setup'; render(); window.scrollTo(0, 0); break;
   }
 });
