@@ -109,3 +109,6 @@ h1,h2{background:linear-gradient(180deg,#ffffff 30%,#bdbdc4);-webkit-background-
 .rst{background:transparent !important;border:1px solid var(--line) !important;color:var(--muted) !important;border-radius:999px !important;padding:7px 12px !important;font-size:12.5px !important;font-weight:600 !important;white-space:nowrap;line-height:1.2}
 .rst.armed{background:#f43f5e !important;border-color:#f43f5e !important;color:#fff !important}
 .top{gap:10px}
+.box .setting{background:none !important;border:none !important;border-radius:0 !important;padding:8px 0 !important;backdrop-filter:none !important}
+.box .setting::before{display:none}
+.box .setting+.setting{border-top:1px solid var(--line) !important}

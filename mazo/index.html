@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="apple-touch-icon" href="../icon.png">
-<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../icono-v2.png?v=2">
+<link rel="apple-touch-icon" sizes="512x512" href="../icono-v2-512.png?v=2">
+<link rel="icon" type="image/png" href="../favicon-v2.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Juegos">
 <meta name="theme-color" content="#12101a">
 <title>El Mazo · juego de cartas</title>
@@ -104,6 +105,13 @@ h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
 .banner b{font-family:var(--serif);font-weight:400 !important;font-size:26px !important}
 .st .ic{background:var(--surface2) !important;border-radius:12px !important}
 .turn small{letter-spacing:.14em !important}
+.kedit{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.klbl{font-size:13px;color:var(--muted);margin-bottom:8px}
+.klbl b{color:var(--text)}
+.kedit input{margin-top:0 !important}
+.kchips{display:flex;flex-wrap:wrap;gap:6px}
+.kchip{padding:7px 12px;border-radius:999px !important;font-size:13px;background:var(--surface2) !important;border:1px solid var(--line) !important;color:var(--text)}
+.kchip.on{background:var(--acc) !important;color:#0a0a0c !important;border-color:var(--acc) !important}
 </style>
 </head>
 <body>
@@ -154,7 +162,7 @@ function draw(){
   const n = g.deck.pop(), by = who();
   g.current = n; g.by = by; g.drawn.push(n);
   const r = rankOf(n);
-  if(KING_PIECE[n]){ g.kings.push({ n, piece: KING_PIECE[n], by }); }
+  if(KING_PIECE[n]){ g.kings.push({ n, piece: KING_PIECE[n], by, val: '' }); }
   if(r === '10') g.diez = { by };
   if(REINAS.includes(n)) g.reina = { by };
   if(REGLAS.includes(n)) g.regla = { by, text: '' };
@@ -195,9 +203,20 @@ function vStatus(){
   const g = S.game, items = [];
   const slots = ['Dónde', 'Quién', 'Cómo', 'Con quién'].map(piece => {
     const k = g.kings.find(x => x.piece === piece);
-    return `<span class="${k ? 'on' : ''}">${piece}<em>${k ? esc(k.by || '✓') : '—'}</em></span>`;
+    return `<span class="${k ? 'on' : ''}">${piece}<em id="kv-${piece.replace(' ', '')}">${k ? esc(k.val || 'por elegir') : '—'}</em></span>`;
   }).join('');
-  items.push(`<div class="st"><span class="ic">👑</span><div class="tx"><small>Reyes · ${g.kings.length}/4</small><div class="kings">${slots}</div></div></div>`);
+  // Quien saca un Rey elige: dónde, quién, cómo o con quién se cumple el castigo final.
+  const HINT = { 'Dónde': 'Ej: en la piscina, en el baño, en la calle', 'Cómo': 'Ej: cantando, sin manos, de espaldas', 'Quién': 'Nombre de quien lo hace', 'Con quién': 'Nombre de con quién' };
+  const ASK = { 'Dónde': 'elige dónde', 'Cómo': 'elige cómo', 'Quién': 'elige quién lo hace', 'Con quién': 'elige con quién' };
+  const names = g.players;
+  const editors = g.kings.map((k, i) => {
+    const isPerson = k.piece === 'Quién' || k.piece === 'Con quién';
+    const chips = isPerson && names.length ? `<div class="kchips">${names.map(n => `<button class="kchip ${k.val === n ? 'on' : ''}" data-a="kingPick" data-i="${i}" data-p="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
+    return `<div class="kedit"><div class="klbl"><b>${k.piece}</b> · ${k.by ? esc(k.by) + ' ' + ASK[k.piece] : 'quien sacó el Rey ' + ASK[k.piece]}</div>${chips}
+      ${isPerson && names.length ? '' : `<input type="text" data-king="${i}" value="${esc(k.val)}" placeholder="${HINT[k.piece]}">`}</div>`;
+  }).join('');
+  items.push(`<div class="st" style="align-items:flex-start"><span class="ic">👑</span><div class="tx"><small>Reyes · ${g.kings.length}/4</small><div class="kings">${slots}</div>${editors}
+    ${g.kings.length < 4 ? `<p class="hint" style="margin-top:8px">Cada vez que sale un Rey, quien lo saca elige una parte del castigo. Con el cuarto Rey se cumple.</p>` : ''}</div></div>`);
   if(g.diez) items.push(`<div class="st"><span class="ic">🔟</span><div class="tx"><small>El 10 lo tiene</small><b>${esc(g.diez.by || 'Quien sacó el último 10')}</b></div></div>`);
   if(g.reina) items.push(`<div class="st"><span class="ic">👸</span><div class="tx"><small>Reina del juego</small><b>${esc(g.reina.by || 'Quien sacó la última Reina')}</b></div></div>`);
   if(g.regla) items.push(`<div class="st"><span class="ic">📜</span><div class="tx"><small>Regla vigente${g.regla.by ? ' · la puso ' + esc(g.regla.by) : ''}</small><input type="text" id="regla" value="${esc(g.regla.text)}" placeholder="Escriban aquí la regla"></div></div>`);
@@ -207,7 +226,7 @@ function vStatus(){
 function vGame(){
   const g = S.game, next = who();
   const kingsBanner = g.kings.length === 4 && !g.kingsDone ? `<div class="banner"><b>👑 ¡Salieron los 4 Reyes!</b>
-    <p>${g.kings.map(k => `${k.piece}: <strong>${esc(k.by || '?')}</strong>`).join(' · ')}</p>
+    <p>${['Quién', 'Con quién', 'Dónde', 'Cómo'].map(pc => { const k = g.kings.find(x => x.piece === pc); return `${pc}: <strong>${esc((k && k.val) || '?')}</strong>`; }).join(' · ')}</p>
     <button class="btn-sm" style="background:#fff;color:#7f1d1d" data-a="kingsDone">Listo, ya se cumplió</button></div>` : '';
   const stage = g.current
     ? `<img class="cardimg ${S.anim ? 'flip' : ''}" src="${img(g.current)}" alt="Carta ${rankOf(g.current)}" data-a="draw">`
@@ -216,7 +235,7 @@ function vGame(){
     ${next ? `<div class="turn">${avatar(next, g.turn, 40)}<div><small>Saca la siguiente</small><b>${esc(next)}</b></div></div>` : ''}
     ${kingsBanner}
     <div class="stage">${stage}</div>
-    <div class="drawnby">${g.current && g.by ? `Carta de ${esc(g.by)}` : g.current ? 'Toca la carta para sacar otra' : ''}</div>
+    <div class="drawnby">${g.current && KING_PIECE[g.current] ? `👑 ${g.by ? esc(g.by) : 'Quien sacó la carta'} elige ${KING_PIECE[g.current] === 'Dónde' ? 'dónde' : KING_PIECE[g.current] === 'Cómo' ? 'cómo' : KING_PIECE[g.current] === 'Quién' ? 'quién' : 'con quién'} (más abajo)` : g.current && g.by ? `Carta de ${esc(g.by)}` : g.current ? 'Toca la carta para sacar otra' : ''}</div>
     ${vStatus()}
     <p class="small-link"><a href="#" data-a="setup">Cambiar jugadores</a></p>
     <div class="sticky"><div class="inner"><button class="btn-main" data-a="draw">${g.deck.length ? (g.current ? 'Sacar siguiente carta' : 'Sacar carta') : 'Se acabó el mazo'}</button></div></div>`;
@@ -237,6 +256,8 @@ document.addEventListener('input', e => {
   const i = e.target.dataset && e.target.dataset.pi;
   if(i != null){ S.players[+i] = e.target.value; const av = e.target.parentNode.querySelector('.av'); if(av) av.textContent = (e.target.value.trim().charAt(0) || String(+i + 1)).toUpperCase(); }
   if(e.target.id === 'regla' && S.game && S.game.regla){ S.game.regla.text = e.target.value; save(); }
+  const ki = e.target.dataset && e.target.dataset.king;
+  if(ki != null && S.game && S.game.kings[+ki]){ const k = S.game.kings[+ki]; k.val = e.target.value; save(); const em = document.getElementById('kv-' + k.piece.replace(' ', '')); if(em) em.textContent = k.val || 'por elegir'; }
 });
 let confirmArmed = null;
 function confirm2(key, msg){
@@ -254,6 +275,7 @@ document.addEventListener('click', e => {
     case 'resume': S.screen = 'game'; render(); break;
     case 'draw': draw(); break;
     case 'pass': usePass(i); break;
+    case 'kingPick': { const k = S.game.kings[i]; if(k){ const v = el.dataset.p; k.val = k.val === v ? '' : v; save(); render(); } break; }
     case 'kingsDone': S.game.kingsDone = true; save(); render(); break;
     case 'restart': askRestart(() => { newGame(); toast('Mazo barajado de nuevo. ¡A empezar!'); }); break;
     case 'setup': S.screen = 'setup'; render(); window.scrollTo(0, 0); break;

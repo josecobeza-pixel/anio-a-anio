@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="apple-touch-icon" href="../icon.png">
-<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../icono-v2.png?v=2">
+<link rel="apple-touch-icon" sizes="512x512" href="../icono-v2-512.png?v=2">
+<link rel="icon" type="image/png" href="../favicon-v2.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Juegos">
 <meta name="theme-color" content="#12101a">
 <title>El Impostor</title>
@@ -115,6 +116,7 @@ p.lead{color:var(--muted);margin-bottom:16px}
 .score .r .pt{font-weight:900;font-size:18px}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .small-link{font-size:12px;text-align:center;margin-top:22px}
+.linkbtn{background:none;padding:2px 2px;font-size:12px;font-weight:700;letter-spacing:.06em}
 .toprow{display:flex;justify-content:flex-end;margin-bottom:6px}
 </style>
 <script>document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},1000);</script>
@@ -147,14 +149,35 @@ p.lead{color:var(--muted);margin-bottom:16px}
    Se juega pasando un solo teléfono.
    ===================================================================== */
 const WORDS = {
-  'Comida': ['Pizza','Sushi','Completo','Empanada','Hamburguesa','Pastel de choclo','Cazuela','Sopaipilla','Lasaña','Tacos','Ceviche','Asado','Churrasco','Humitas','Porotos con riendas','Papas fritas','Chorrillana','Helado','Kuchen','Alfajor','Manjar','Palta','Panqueque','Ramen','Pollo arvejado'],
+  'Comida': ['Pizza','Sushi','Completo','Empanada','Hamburguesa','Pastel de choclo','Cazuela','Sopaipilla','Lasaña','Tacos','Ceviche','Asado','Churrasco','Humitas','Porotos con riendas','Papas fritas','Chorrillana','Kuchen','Palta','Panqueque','Ramen','Pollo arvejado','Charquicán','Lomo a lo pobre','Sándwich barros luco'],
+  'Postres y dulces': ['Helado','Alfajor','Manjar','Torta de mil hojas','Brownie','Leche asada','Calzones rotos','Chocolate','Flan','Cheesecake','Galletas','Berlín','Mote con huesillo','Sémola con leche','Arroz con leche','Donut','Gomitas','Churros','Tiramisú','Algodón de azúcar'],
+  'Frutas y verduras': ['Manzana','Plátano','Frutilla','Sandía','Melón','Uva','Piña','Mango','Kiwi','Cereza','Durazno','Limón','Tomate','Lechuga','Zanahoria','Papa','Cebolla','Choclo','Pepino','Zapallo','Brócoli','Ajo','Pimentón','Chirimoya','Arándano'],
+  'Bebidas': ['Piscola','Terremoto','Cerveza','Vino tinto','Champaña','Mojito','Pisco sour','Fernet','Ron','Tequila','Vodka','Whisky','Coca-Cola','Jugo de naranja','Café','Té','Mate','Agua mineral','Bebida energética','Chicha','Cola de mono','Navegado','Michelada','Margarita','Sangría'],
   'Lugares': ['Playa','Aeropuerto','Hospital','Supermercado','Cine','Gimnasio','Biblioteca','Discoteca','Estadio','Cementerio','Colegio','Universidad','Iglesia','Museo','Zoológico','Farmacia','Peluquería','Banco','Hotel','Camping','Metro','Mall','Restaurante','Cárcel','Piscina'],
+  'Países': ['Chile','Argentina','Perú','Brasil','México','Estados Unidos','Canadá','España','Francia','Italia','Alemania','Inglaterra','Japón','China','India','Australia','Egipto','Rusia','Grecia','Portugal','Colombia','Cuba','Marruecos','Tailandia','Noruega'],
+  'Ciudades del mundo': ['París','Nueva York','Londres','Roma','Tokio','Madrid','Barcelona','Río de Janeiro','Buenos Aires','Lima','Ciudad de México','Las Vegas','Miami','Dubái','Ámsterdam','Berlín','Venecia','Cancún','Bariloche','Machu Picchu','Sídney','Los Ángeles','Estambul','Praga','Mendoza'],
+  'Cosas de Chile': ['Cueca','Once','Micro','Cordillera','Copihue','Dieciocho','Valparaíso','Isla de Pascua','Atacama','Torres del Paine','Pebre','Marraqueta','Volantín','Huaso','Rodeo','Feria','Kiosco','Paradero','Pololo','Teletón','Fonda','Chiloé','Viña del Mar','Pucón','Animita'],
   'Animales': ['Perro','Gato','Elefante','Jirafa','Pingüino','León','Tiburón','Delfín','Caballo','Vaca','Cóndor','Huemul','Pudú','Llama','Mono','Serpiente','Tortuga','Ballena','Pulpo','Abeja','Canguro','Oso','Zorro','Loro','Cocodrilo'],
-  'Objetos': ['Paraguas','Tijeras','Celular','Reloj','Espejo','Mochila','Cuchara','Almohada','Llave','Lámpara','Guitarra','Bicicleta','Audífonos','Billetera','Cepillo de dientes','Control remoto','Vela','Martillo','Lentes de sol','Silla','Cargador','Toalla','Botella','Peineta','Calcetín'],
-  'Profesiones': ['Doctor','Profesor','Bombero','Carabinero','Abogado','Chef','Piloto','Dentista','Arquitecto','Veterinario','Peluquero','Periodista','Ingeniero','Electricista','Mesero','Futbolista','Actor','Cantante','Psicólogo','Astronauta','Garzón','Taxista','Jardinero','Fotógrafo','Contador'],
+  'Objetos': ['Paraguas','Tijeras','Celular','Reloj','Espejo','Mochila','Cuchara','Almohada','Llave','Lámpara','Bicicleta','Audífonos','Billetera','Cepillo de dientes','Control remoto','Vela','Martillo','Lentes de sol','Silla','Cargador','Toalla','Botella','Peineta','Calcetín','Encendedor'],
+  'La casa': ['Refrigerador','Microondas','Lavadora','Sofá','Cama','Ducha','Inodoro','Cocina','Horno','Televisor','Escalera','Balcón','Garaje','Chimenea','Ventilador','Estufa','Velador','Closet','Alfombra','Cortina','Tostadora','Hervidor','Aspiradora','Plancha','Jardín'],
+  'Ropa y accesorios': ['Polerón','Jeans','Zapatillas','Chaqueta','Bufanda','Gorro','Calcetines','Corbata','Vestido','Falda','Traje de baño','Pijama','Chalas','Botas','Cinturón','Aros','Collar','Anillo','Reloj','Lentes','Guantes','Parka','Polera','Short','Terno'],
+  'Cuerpo humano': ['Ojo','Nariz','Boca','Oreja','Mano','Pie','Rodilla','Codo','Hombro','Espalda','Corazón','Cerebro','Pulmón','Estómago','Diente','Lengua','Uña','Pelo','Ceja','Ombligo','Tobillo','Muñeca','Cuello','Dedo','Pestaña'],
+  'Profesiones': ['Doctor','Profesor','Bombero','Carabinero','Abogado','Chef','Piloto','Dentista','Arquitecto','Veterinario','Peluquero','Periodista','Ingeniero','Electricista','Garzón','Futbolista','Actor','Cantante','Psicólogo','Astronauta','Taxista','Jardinero','Fotógrafo','Contador','Influencer'],
   'Deportes': ['Fútbol','Tenis','Pádel','Básquetbol','Natación','Surf','Rugby','Golf','Boxeo','Esquí','Ciclismo','Atletismo','Vóleibol','Hockey','Escalada','Ajedrez','Karate','Béisbol','Snowboard','Remo','Polo','Rodeo','Maratón','Skate','Bowling'],
-  'Carrete': ['Piscola','Terremoto','Karaoke','Previa','Resaca','After','Cumpleaños','Asado','Fonda','Matrimonio','Año Nuevo','Despedida de soltero','Discoteca','Cerveza','Vino','Hielo','Parlante','Uber','Fila del baño','DJ','Bailar','Chela','Brindis','Shot','Ronda'],
-  'Cosas de Chile': ['Cueca','Once','Micro','Cordillera','Terremoto','Copihue','Empanada de pino','Dieciocho','Valparaíso','Isla de Pascua','Atacama','Torres del Paine','Mote con huesillo','Pebre','Marraqueta','Chilenismo','Fonda','Volantín','Huaso','Rodeo','Feria','Kiosco','Paradero','Carrete','Pololo']
+  'Transporte': ['Auto','Micro','Metro','Avión','Helicóptero','Barco','Bicicleta','Moto','Scooter','Tren','Taxi','Uber','Camión','Lancha','Submarino','Cohete','Globo aerostático','Teleférico','Ambulancia','Carro bomba','Velero','Patineta','Tractor','Kayak','Crucero'],
+  'Carrete': ['Karaoke','Previa','Resaca','After','Cumpleaños','Asado','Matrimonio','Año Nuevo','Despedida de soltero','Hielo','Parlante','Fila del baño','DJ','Bailar','Brindis','Shot','Ronda','Guardia','Pulsera VIP','Lista de invitados','Juego de vasos','Cachos','Fiesta de disfraces','Paseo de curso','Vaso rojo'],
+  'Navidad y fiestas': ['Árbol de Navidad','Viejo Pascuero','Regalo','Pan de pascua','Cola de mono','Pesebre','Reno','Calcetín navideño','Luces','Villancico','Amigo secreto','Fuegos artificiales','Uvas de Año Nuevo','Calzones amarillos','Maleta','Huevo de Pascua','Conejo de Pascua','Disfraz','Calabaza','Fonda','Ramada','Cotillón','Serpentina','Champaña','Brindis'],
+  'Verano y vacaciones': ['Bloqueador','Toalla','Quitasol','Piscina','Helado','Chalas','Traje de baño','Carpa','Fogata','Malvavisco','Mochilero','Hostal','Pasaporte','Maleta','Crucero','Isla','Lago','Río','Kayak','Surf','Bronceado','Bicicleta','Cooler','Hamaca','Mosquito'],
+  'Universidad': ['Prueba','Examen','Solemne','Profesor','Ayudante','Biblioteca','Casino','Mechón','Tesis','Matrícula','Beca','Apuntes','Horario','Ramo','Sala de clases','Laboratorio','Fotocopiadora','Trabajo en grupo','Exposición','Carrete mechón','Malla curricular','Crédito','Seminario','Titulación','Práctica'],
+  'Música': ['Guitarra','Piano','Batería','Violín','Trompeta','Saxofón','Bajo','Micrófono','Concierto','Festival','Reggaetón','Rock','Cumbia','Pop','Jazz','Trap','Salsa','Bachata','Ópera','Rap','Karaoke','Vinilo','Audífonos','Coro','Orquesta'],
+  'Películas y series': ['Titanic','Harry Potter','Star Wars','El Rey León','Toy Story','Shrek','Avatar','Batman','Spider-Man','Frozen','Jurassic Park','Matrix','Rápido y furioso','Piratas del Caribe','Volver al futuro','Friends','Los Simpson','Stranger Things','La casa de papel','Breaking Bad','Game of Thrones','El juego del calamar','Bob Esponja','Dragon Ball','Pokémon'],
+  'Famosos': ['Shakira','Messi','Cristiano Ronaldo','Bad Bunny','Taylor Swift','Michael Jackson','Elon Musk','Alexis Sánchez','Arturo Vidal','Don Francisco','Karol G','Pedro Pascal','Einstein','Picasso','Brad Pitt','Beyoncé','Rihanna','Neymar','Drake','Daddy Yankee','Marcelo Salas','Mon Laferte','Peso Pluma','Ricky Martin','Will Smith'],
+  'Marcas': ['Apple','Nike','Adidas','Coca-Cola','McDonalds','Samsung','Google','Netflix','Spotify','Instagram','WhatsApp','TikTok','Amazon','Lego','Disney','Toyota','Ferrari','Zara','Starbucks','IKEA','Uber','Mercado Libre','Falabella','Jumbo','Líder'],
+  'Apps y tecnología': ['WhatsApp','Instagram','TikTok','Spotify','YouTube','Netflix','Google Maps','Uber','Tinder','Zoom','Excel','PlayStation','Wifi','Bluetooth','Cargador','Notebook','Tablet','Smartwatch','Drone','Robot','Inteligencia artificial','Contraseña','Selfie','Emoji','Podcast'],
+  'Juegos': ['Monopoly','Uno','Jenga','Cachos','Ajedrez','Damas','Dominó','Póker','Truco','Carioca','Bingo','Pictionary','Twister','Escondida','Pinta','Videojuego','Fortnite','Minecraft','FIFA','Mario Bros','Tetris','Ludo','Batalla naval','Sudoku','Rompecabezas'],
+  'Naturaleza y clima': ['Volcán','Montaña','Desierto','Glaciar','Bosque','Selva','Cascada','Río','Lago','Océano','Isla','Arcoíris','Tormenta','Terremoto','Nieve','Lluvia','Neblina','Rayo','Tornado','Sol','Luna','Estrella','Eclipse','Aurora boreal','Huracán'],
+  'Emociones y situaciones': ['Celos','Vergüenza','Nervios','Enamorarse','Pena','Rabia','Aburrimiento','Sorpresa','Miedo','Felicidad','Primera cita','Pelea de pareja','Funeral','Entrevista de trabajo','Primer día de clases','Perderse','Quedarse dormido','Llegar tarde','Ser pillado','Dejar en visto','Mudanza','Graduación','Propuesta de matrimonio','Despedida','Reencuentro'],
+  'Superhéroes y personajes': ['Batman','Superman','Spider-Man','Hulk','Iron Man','Wonder Woman','Capitán América','Thor','Joker','Darth Vader','Mickey Mouse','Pikachu','Goku','Homero Simpson','Shrek','Mario Bros','Sherlock Holmes','Drácula','Frankenstein','Cenicienta','Peter Pan','Pinocho','Barbie','Bob Esponja','Condorito']
 };
 const AVH = [340, 42, 160, 205, 270, 18, 120, 300, 58, 225, 0, 190];
 const LS = {
@@ -165,7 +188,7 @@ const saved = LS.get('im_cfg', null);
 const S = {
   screen: 'setup',
   players: saved ? saved.players : ['', '', ''],
-  cats: saved ? saved.cats : Object.keys(WORDS),
+  cats: saved ? (saved.cats.length >= 8 ? Object.keys(WORDS) : saved.cats.filter(c => WORDS[c])) : Object.keys(WORDS),
   imps: saved ? saved.imps : 1,
   hint: saved ? saved.hint : true,
   scores: LS.get('im_scores', {}),
@@ -189,7 +212,7 @@ function startRound(){
   if(list.length < 3){ toast('Se necesitan al menos 3 jugadores con nombre.'); return; }
   if(new Set(list.map(n => n.toLowerCase())).size !== list.length){ toast('Hay dos jugadores con el mismo nombre.'); return; }
   if(!S.cats.length){ toast('Elige al menos una categoría.'); return; }
-  const imps = Math.min(S.imps, list.length - 2);
+  const imps = Math.max(1, Math.min(S.imps, list.length - 1));
   const cat = S.cats[rnd(S.cats.length)];
   const used = LS.get('im_used', []);
   let pool = WORDS[cat].filter(w => !used.includes(cat + '|' + w));
@@ -246,12 +269,12 @@ function askRestart(doIt){
 /* ---------- vistas ---------- */
 function vSetup(){
   const rows = S.players.map((p, i) => `<div class="pin">${avatar(p || String(i + 1), i)}<input type="text" data-pi="${i}" value="${esc(p)}" placeholder="Jugador ${i + 1}" autocomplete="off">${S.players.length > 3 ? `<button class="x" data-a="del" data-i="${i}">✕</button>` : ''}</div>`).join('');
-  const maxImps = Math.max(1, Math.min(3, S.players.filter(p => p.trim()).length - 2));
+  const maxImps = Math.max(1, S.players.filter(p => p.trim()).length - 1);
   return `<a class="back" href="../">← Todos los juegos</a>
   <div class="brand"><div class="logo">🕵️</div><div><h1>El Impostor</h1><small>Todos saben la palabra… menos uno</small></div></div>
   <div class="eyebrow">Jugadores (mínimo 3)</div>
   <div class="box">${rows}${S.players.length < 12 ? '<button class="addp btn-sm" data-a="add">+ Agregar jugador</button>' : ''}</div>
-  <div class="eyebrow">Categorías</div>
+  <div class="eyebrow" style="display:flex;justify-content:space-between;align-items:center">Categorías · ${S.cats.length} de ${Object.keys(WORDS).length}<span><button class="linkbtn" data-a="catAll">Todas</button> · <button class="linkbtn" data-a="catNone">Ninguna</button></span></div>
   <div class="box"><div class="cats">${Object.keys(WORDS).map(c => `<button class="cat ${S.cats.includes(c) ? 'on' : ''}" data-a="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <p class="hint">En cada ronda se elige una categoría al azar entre las marcadas.</p></div>
   <div class="eyebrow">Opciones</div>
@@ -339,8 +362,10 @@ document.addEventListener('click', e => {
     case 'add': S.players.push(''); render(); break;
     case 'del': S.players.splice(i, 1); render(); break;
     case 'cat': { const c = el.dataset.c; S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c]; render(); break; }
+    case 'catAll': S.cats = Object.keys(WORDS); render(); break;
+    case 'catNone': S.cats = []; render(); break;
     case 'imp-': S.imps = Math.max(1, S.imps - 1); render(); break;
-    case 'imp+': { const max = Math.max(1, Math.min(3, S.players.filter(p => p.trim()).length - 2)); if(S.imps >= max) toast('Para ' + (S.imps + 1) + ' impostores se necesitan al menos ' + (S.imps + 3) + ' jugadores.'); S.imps = Math.min(max, S.imps + 1); render(); break; }
+    case 'imp+': { const max = Math.max(1, S.players.filter(p => p.trim()).length - 1); if(S.imps >= max) toast('Tiene que quedar al menos uno que sepa la palabra. Agrega más jugadores para sumar impostores.'); S.imps = Math.min(max, S.imps + 1); render(); break; }
     case 'hint': S.hint = !S.hint; render(); break;
     case 'start': S.left = 0; stopTimer(); startRound(); break;
     case 'open': S.open = true; render(); break;
