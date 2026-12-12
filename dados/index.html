@@ -82,6 +82,8 @@ h1{font-size:24px;font-weight:800;margin-bottom:12px}
 .sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:5}
 .sticky .inner{max-width:480px;margin:0 auto}
 .link{display:block;text-align:center;margin-top:14px;font-size:12px;color:#fdba74}
+.hush{width:100%;margin-top:10px;background:var(--surface);border:1px solid var(--line);color:var(--muted);padding:12px}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -128,6 +130,7 @@ function rollFirst(){
 }
 function placeBet(bet){
   if(rolling || S.phase !== 'bet') return;
+  if(bet === 'none' && !EDGE.includes(S.a)){ toast('Con un ' + S.a + ' hay que decir arriba, abajo o iguales.'); return; }
   S.bet = bet; S.phase = 'rollingB';
   animate('b', v => S.b = v, () => {
     S.phase = 'result';
@@ -136,9 +139,13 @@ function placeBet(bet){
     S.hist = S.hist.slice(0, 12);
   });
 }
+// Con un 1 o un 6 en el primer dado no se dice nada: el que apuesta igual, la mata.
+const EDGE = [1, 6];
 function outcome(){
   const a = S.a, b = S.b, diff = Math.abs(b - a);
+  if(EDGE.includes(a) && S.bet !== 'none') return { kind: 'kill', n: diff, pair: a === b };
   if(a === b) return { kind: 'pair', n: a };
+  if(S.bet === 'none') return { kind: 'nothing', n: 0 };
   const hit = (S.bet === 'up' && b > a) || (S.bet === 'down' && b < a);
   return { kind: hit ? 'give' : 'take', n: diff };
 }
@@ -147,9 +154,11 @@ function nextTurn(){
   if(n) S.turn = (S.turn + 1) % n;
   S.phase = 'first'; S.a = null; S.b = null; S.bet = null; save(); render(); window.scrollTo(0, 0);
 }
-const BET = { up: { s: '⬆', t: 'Arriba' }, eq: { s: '=', t: 'Iguales' }, down: { s: '⬇', t: 'Abajo' } };
+const BET = { up: { s: '⬆', t: 'Arriba' }, eq: { s: '=', t: 'Iguales' }, down: { s: '⬇', t: 'Abajo' }, none: { s: '🤐', t: 'Nada' } };
 function vResult(){
   const r = outcome(), p = who(), yo = p ? esc(p) : 'el que tira';
+  if(r.kind === 'kill') return `<div class="res take"><div class="big">💀 ¡${p ? esc(p) + ' la' : 'La'} tiene que matar!</div><p>Con un ${S.a} en el primer dado no se dice nada, y ${p ? esc(p) : 'el que tira'} dijo ${BET[S.bet].t.toLowerCase()}.</p>${r.pair ? `<div class="extra">Y encima salió par de ${S.a}: ${S.a === 1 ? 'todos se llevan 1 dedo a la cabeza y el último termina su trago' : 'todos se llevan 6 dedos a la cabeza, el último termina su trago, y ' + (p ? esc(p) : 'el que tira') + ' regala una matada'}.</div>` : ''}</div>`;
+  if(r.kind === 'nothing') return `<div class="res give" style="background:linear-gradient(150deg,#334155,#1e293b)"><div class="big">🤐 Bien callado</div><p>Con un ${S.a} no se dice nada, y ${p ? esc(p) : 'el que tira'} no cayó. Salió ${S.b}: esta vez no pasa nada.</p></div>`;
   if(r.kind === 'give') return `<div class="res give"><div class="big">🎁 ${p ? esc(p) + ' regala' : 'Regalas'} ${tr(r.n)}</div><p>Dijo ${BET[S.bet].t.toLowerCase()} y acertó: ${S.a} → ${S.b}, diferencia de ${r.n}.</p></div>`;
   if(r.kind === 'take') return `<div class="res take"><div class="big">🍺 ${p ? esc(p) + ' toma' : 'Tomas'} ${tr(r.n)}</div><p>Dijo ${BET[S.bet].t.toLowerCase()} y no fue: ${S.a} → ${S.b}, diferencia de ${r.n}.</p></div>`;
   let extra = '';
@@ -163,13 +172,14 @@ function vChumingo(){
   const showA = S.a, showB = S.phase === 'first' || S.phase === 'rollingA' || S.phase === 'bet' ? null : S.b;
   const clsA = rolling === 'a' ? 'shake' : landed === 'a' ? 'land' : '';
   const clsB = rolling === 'b' ? 'shake' : landed === 'b' ? 'land' : '';
-  const badge = S.bet ? `<div class="betbadge" style="color:${S.bet === 'up' ? 'var(--up)' : S.bet === 'down' ? 'var(--down)' : 'var(--eq)'}">${BET[S.bet].s}</div>` : '<div class="betbadge"></div>';
+  const badge = S.bet ? `<div class="betbadge" style="color:${S.bet === 'up' ? 'var(--up)' : S.bet === 'down' ? 'var(--down)' : S.bet === 'none' ? 'var(--muted)' : 'var(--eq)'}">${BET[S.bet].s}</div>` : '<div class="betbadge"></div>';
   const status = { first: 'Tira el primer dado', rollingA: 'Rodando…', bet: `Salió ${S.a}. ¿El segundo sale arriba, abajo o igual?`, rollingB: 'Rodando…', result: `${S.a} → ${S.b}` }[S.phase];
   let below = '', bar = '';
   if(S.phase === 'first' || S.phase === 'rollingA') bar = `<button class="btn-main" data-a="rollA" ${rolling ? 'disabled' : ''}>🎲 Lanzar primer dado</button>`;
-  if(S.phase === 'bet') below = `<div class="bets"><button class="up" data-a="bet" data-b="up"><span>⬆</span>Arriba</button><button class="eq" data-a="bet" data-b="eq"><span>=</span>Iguales</button><button class="down" data-a="bet" data-b="down"><span>⬇</span>Abajo</button></div>`;
+  if(S.phase === 'bet') below = `<div class="bets"><button class="up" data-a="bet" data-b="up"><span>⬆</span>Arriba</button><button class="eq" data-a="bet" data-b="eq"><span>=</span>Iguales</button><button class="down" data-a="bet" data-b="down"><span>⬇</span>Abajo</button></div>
+    <button class="hush" data-a="bet" data-b="none">🤐 No digo nada</button>`;
   if(S.phase === 'result'){ below = vResult(); bar = `<button class="btn-main" data-a="next">Siguiente turno${n.length ? ' · ' + esc(n[(S.turn + 1) % n.length]) : ''} →</button>`; }
-  const hist = S.hist.length && S.phase !== 'result' || S.hist.length > 1 ? `<div class="eyebrow">Últimas tiradas</div><div class="hist">${(S.phase === 'result' ? S.hist.slice(1) : S.hist).map(h => `<div class="h ${h.k === 'give' ? 'g' : h.k === 'take' ? 't' : 'p'}"><b>${h.k === 'give' ? '+' + h.n : h.k === 'take' ? '−' + h.n : 'Par ' + h.n}</b><small>${h.a}${BET[h.bet].s}${h.b}${h.who ? ' · ' + esc(h.who) : ''}</small></div>`).join('')}</div>` : '';
+  const hist = S.hist.length && S.phase !== 'result' || S.hist.length > 1 ? `<div class="eyebrow">Últimas tiradas</div><div class="hist">${(S.phase === 'result' ? S.hist.slice(1) : S.hist).map(h => `<div class="h ${h.k === 'give' ? 'g' : h.k === 'take' || h.k === 'kill' ? 't' : h.k === 'nothing' ? '' : 'p'}"><b>${h.k === 'give' ? '+' + h.n : h.k === 'take' ? '−' + h.n : h.k === 'kill' ? '💀' : h.k === 'nothing' ? '0' : 'Par ' + h.n}</b><small>${h.a}${BET[h.bet].s}${h.b}${h.who ? ' · ' + esc(h.who) : ''}</small></div>`).join('')}</div>` : '';
   return turn + `<div class="table">
       <div class="dice"><div class="slotd">${die(showA, clsA)}<small>Primer dado</small></div>${badge}<div class="slotd">${die(showB, clsB)}<small>Segundo dado</small></div></div>
       <div class="status">${status}</div></div>
@@ -180,7 +190,8 @@ function vChumingo(){
       <li>Si acierta, <strong>regala</strong> tantos tragos como la diferencia entre los dados. Si falla, <strong>los toma</strong>.</li>
       <li>Si salen iguales, todos se llevan a la cabeza tantos dedos como el número del par. El último en hacerlo termina su trago de una.</li>
       <li>Par de unos: además, el que tira termina su trago.</li>
-      <li>Par de seis: además, el que tira regala una matada.</li></ul>` : ''}</div>
+      <li>Par de seis: además, el que tira regala una matada.</li>
+      <li>Si el primer dado sale <strong>1 o 6</strong>, no se dice nada (toquen "No digo nada"). El que apueste igual, la tiene que matar.</li></ul>` : ''}</div>
     <div class="sticky"><div class="inner">${bar}</div></div>`;
 }
 function vPlayersBox(){
@@ -204,8 +215,10 @@ function vFree(){
     <div class="sticky"><div class="inner"><button class="btn-main" data-a="rollBoth" ${rolling ? 'disabled' : ''}>🎲 Lanzar dados</button></div></div>`;
 }
 
+let toastMsg = null;
+function toast(t){ toastMsg = t; render(); clearTimeout(toast._t); toast._t = setTimeout(() => { toastMsg = null; render(); }, 2800); }
 function render(){
-  $app.innerHTML = `<div class="top"><a class="back" href="../">← Juegos</a></div>
+  $app.innerHTML = (toastMsg ? `<div class="toast">${esc(toastMsg)}</div>` : '') + `<div class="top"><a class="back" href="../">← Juegos</a></div>
     <h1>${S.mode === 'chumingo' ? 'Chumingo' : 'Dados'}</h1>
     <div class="seg"><button class="${S.mode === 'chumingo' ? 'on' : ''}" data-a="mode" data-m="chumingo">🍻 Chumingo</button><button class="${S.mode === 'free' ? 'on' : ''}" data-a="mode" data-m="free">🎲 Dos dados juntos</button></div>
     ${S.mode === 'chumingo' ? vChumingo() : vFree()}`;
