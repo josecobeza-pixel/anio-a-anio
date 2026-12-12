@@ -6,97 +6,129 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="favicon.png">
 <meta name="apple-mobile-web-app-title" content="Juegos">
-<meta name="theme-color" content="#12101a">
+<meta name="theme-color" content="#0a0a0c">
 <title>Noche de Juegos</title>
 <script>
   // Spotify devuelve el ingreso a esta dirección: se reenvía al juego de canciones.
   if(/[?&](code|error)=/.test(location.search)) location.replace('musica/' + location.search);
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12101a;--surface:#1d1a28;--line:#36304a;--text:#f3f0ff;--muted:#a59fbf}
+:root{--bg:#0a0a0c;--surface:#141418;--surface2:#1d1d23;--line:rgba(255,255,255,.09);--text:#f4f4f2;--muted:#8f8f99;--serif:'Instrument Serif',Georgia,serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg)}
-body{background:radial-gradient(900px 560px at 50% -200px,#3b1a52 0%,rgba(18,16,26,0) 70%),var(--bg);background-attachment:fixed;color:var(--text);font-family:Montserrat,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:520px;margin:0 auto;padding:36px 18px 40px}
-.hello{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:700}
-h1{font-size:34px;font-weight:800;letter-spacing:-1px;margin:6px 0 6px;line-height:1.1}
-h1 span{background:linear-gradient(90deg,#ff5c7a,#ffc14d);-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--muted);font-size:15px;margin-bottom:28px}
-.game{display:block;text-decoration:none;color:inherit;border-radius:24px;overflow:hidden;margin-bottom:16px;border:1px solid var(--line);background:var(--surface);transition:transform .1s}
-.game:active{transform:scale(.98)}
-.art{height:150px;position:relative;display:grid;place-items:center;overflow:hidden}
-.musica .art{background:radial-gradient(circle at 70% 30%,#ffc14d 0,transparent 45%),linear-gradient(135deg,#ff5c7a,#7c3aed)}
-.mazo .art{background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 12px,transparent 12px 24px),linear-gradient(150deg,#6d28d9,#db2777 60%,#f59e0b)}
-.vinyl{width:118px;height:118px;border-radius:50%;background:radial-gradient(circle,#ffc14d 0 20%,#1a1a1f 21% 24%,transparent 25%),repeating-radial-gradient(circle,#0e0e10 0 2px,#1d1d22 2px 4px);box-shadow:0 10px 30px rgba(0,0,0,.4);animation:spin 6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.cards{position:relative;width:150px;height:110px}
-.cards i{position:absolute;width:64px;height:92px;border-radius:9px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.35);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:22px;color:#db2777;top:8px}
-.cards i:nth-child(1){left:10px;transform:rotate(-14deg)}
-.cards i:nth-child(2){left:43px;transform:rotate(-2deg);top:2px;color:#111}
-.cards i:nth-child(3){left:76px;transform:rotate(12deg);color:#7c3aed}
-.impostor .art{background:radial-gradient(circle at 50% 35%,#b91c1c 0,#450a0a 70%)}
-.masks{display:flex;gap:14px;align-items:flex-end}
-.masks i{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:26px;background:#f3f0ff;box-shadow:0 8px 18px rgba(0,0,0,.35)}
-.masks i.bad{width:76px;height:76px;font-size:38px;background:#111;border:3px solid #ef4444}
-.carta .art{background:repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px),linear-gradient(150deg,#065f46,#0e7490)}
-.dados .art{background:radial-gradient(circle at 50% 30%,#1f6b47,#0f3b28 75%)}
-.pc{width:74px;height:104px;border-radius:10px;background:#fffdf8;box-shadow:0 10px 24px rgba(0,0,0,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d6243f;font-weight:800;font-size:44px;line-height:1;transform:rotate(-6deg)}
-.pc small{font-size:20px;margin-top:4px}
-.dd{display:flex;gap:16px}
-.dd i{width:62px;height:62px;border-radius:14px;background:linear-gradient(145deg,#fff,#e9e4dc);box-shadow:0 10px 20px rgba(0,0,0,.4);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:10px}
-.dd i:first-child{transform:rotate(-10deg)}
-.dd i:last-child{transform:rotate(12deg)}
-.dd u{width:10px;height:10px;border-radius:50%;background:#16141c;place-self:center;text-decoration:none}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.grid2 .game{margin:0}
-.grid2 .art{height:130px}
-.grid2 .info{padding:12px 14px 14px}
-.grid2 .info b{font-size:16px}
-.grid2 .go{display:none}
-.info{padding:16px 18px 18px;display:flex;align-items:center;gap:12px}
-.info div{flex:1}
-.info b{display:block;font-size:20px;font-weight:800}
-.info small{color:var(--muted);font-size:13px;line-height:1.4;display:block;margin-top:2px}
-.go{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff5c7a,#ff7a5c);display:grid;place-items:center;font-size:18px;flex:none;color:#fff;font-weight:800}
-.tag{position:absolute;top:12px;left:12px;background:rgba(18,16,26,.6);backdrop-filter:blur(4px);font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px}
-footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+html,body{background:var(--bg)}
+body{color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow-x:hidden}
+body::before{content:'';position:fixed;left:-30%;right:-30%;top:-35vh;height:80vh;pointer-events:none;
+  background:radial-gradient(closest-side at 30% 50%,rgba(255,122,89,.16),transparent),radial-gradient(closest-side at 75% 45%,rgba(167,139,250,.14),transparent);filter:blur(8px)}
+main{position:relative;max-width:540px;margin:0 auto;padding:44px 20px 48px}
+.kicker{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kicker i{width:22px;height:1px;background:var(--muted);display:block}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,15vw,72px);line-height:.95;letter-spacing:-1.5px;margin:16px 0 14px}
+h1 em{font-style:italic;color:#ffb199}
+.sub{color:var(--muted);font-size:15px;line-height:1.5;max-width:30ch;margin-bottom:34px}
+
+.list{list-style:none;display:grid;gap:12px}
+.item{position:relative;display:grid;grid-template-columns:1fr 104px;gap:14px;align-items:center;text-decoration:none;color:inherit;
+  background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:18px 16px 18px 20px;overflow:hidden;transition:transform .15s ease,border-color .2s}
+.item::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 22%,transparent),transparent);pointer-events:none}
+.item:active{transform:scale(.985)}
+.item:hover{border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.num{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.item b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.05;letter-spacing:-.3px;margin:6px 0 6px}
+.item small{display:block;color:var(--muted);font-size:13.5px;line-height:1.45}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tags span{font-size:11px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:#c9c9d1}
+.tags span.acc{border-color:color-mix(in srgb,var(--acc) 55%,transparent);color:var(--acc)}
+.art{position:relative;z-index:1;width:104px;height:104px;display:grid;place-items:center;color:var(--acc)}
+.art svg{width:92px;height:92px}
+.go{position:absolute;right:16px;bottom:16px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair .item{grid-template-columns:1fr;padding:18px}
+.pair .art{width:64px;height:64px;justify-content:start}
+.pair .art svg{width:60px;height:60px}
+.pair .item b{font-size:24px}
+footer{margin-top:36px;display:flex;justify-content:space-between;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+@media (prefers-reduced-motion:no-preference){
+  .spin{transform-origin:50px 50px;animation:spin 14s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+}
+
+body::before{animation:aurora 18s ease-in-out infinite alternate}
+@keyframes aurora{0%{transform:translate3d(-6%,0,0) scale(1)}50%{transform:translate3d(6%,5%,0) scale(1.15)}100%{transform:translate3d(-2%,-3%,0) scale(1.05)}}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+h1{background:linear-gradient(180deg,#fff 35%,#b9b9c2);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{background:linear-gradient(90deg,#ff8a65,#ffc3a6 60%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:6px}
+.item{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),rgba(20,20,24,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:none}
+.item::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,color-mix(in srgb,var(--acc) 70%,transparent),rgba(255,255,255,.07) 38%,rgba(255,255,255,.03) 70%,color-mix(in srgb,var(--acc) 30%,transparent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.art svg{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--acc) 55%,transparent))}
+.tags span{background:rgba(255,255,255,.03)}
+.kicker .dot{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #4ade80;display:block}
+@media (prefers-reduced-motion:no-preference){
+  .kicker,h1,.sub,.list li,.pair .item,footer{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  h1{animation-delay:.05s}.sub{animation-delay:.1s}
+  .list li:nth-child(1){animation-delay:.15s}.list li:nth-child(2){animation-delay:.21s}.list li:nth-child(3){animation-delay:.27s}
+  .pair .item:nth-child(1){animation-delay:.33s}.pair .item:nth-child(2){animation-delay:.38s}footer{animation-delay:.45s}
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 <main>
-  <div class="hello">Bienvenidos a</div>
-  <h1>Noche de <span>Juegos</span></h1>
-  <p class="sub">Elige un juego para empezar.</p>
+  <div class="kicker"><span class="dot"></span>Colección · 5 juegos</div>
+  <h1>Noche de <em>juegos</em></h1>
+  <p class="sub">Para jugar con amigos desde un solo teléfono, pasándolo de mano en mano.</p>
 
-  <a class="game musica" href="musica/">
-    <div class="art"><span class="tag">🎵 Con Spotify</span><div class="vinyl"></div></div>
-    <div class="info"><div><b>Año a Año</b><small>Escucha la canción y ubícala en tu línea de tiempo. Gana quien complete sus cartas.</small></div><span class="go">→</span></div>
-  </a>
+  <ol class="list">
+    <li><a class="item" href="musica/" style="--acc:#ff7a59">
+      <div><span class="num">01</span><b>Año a Año</b><small>Escucha la canción y ubícala en tu línea de tiempo.</small>
+        <div class="tags"><span class="acc">Con Spotify</span><span>2 a 10 jugadores</span></div></div>
+      <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4"><g class="spin">
+        <circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="36" opacity=".5"/><circle cx="50" cy="50" r="29" opacity=".35"/><circle cx="50" cy="50" r="22" opacity=".25"/>
+        <circle cx="50" cy="50" r="13" fill="currentColor" fill-opacity=".9" stroke="none"/><circle cx="50" cy="50" r="2.5" fill="#0a0a0c" stroke="none"/>
+        <path d="M22 30 A34 34 0 0 1 40 18" stroke-width="2.2" opacity=".8"/></g></svg></div>
+    </a></li>
 
-  <a class="game mazo" href="mazo/">
-    <div class="art"><span class="tag">🔞 Para la previa</span><div class="cards"><i>♥</i><i>K</i><i>🃏</i></div></div>
-    <div class="info"><div><b>El Mazo</b><small>56 cartas con desafíos. Saca una, cumple lo que dice y pasa el teléfono.</small></div><span class="go">→</span></div>
-  </a>
+    <li><a class="item" href="mazo/" style="--acc:#a78bfa">
+      <div><span class="num">02</span><b>El Mazo</b><small>56 cartas con desafíos. Saca una y cumple lo que dice.</small>
+        <div class="tags"><span class="acc">Para la previa</span><span>+18</span></div></div>
+      <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4">
+        <rect x="18" y="20" width="40" height="58" rx="6" transform="rotate(-12 38 49)" opacity=".45"/>
+        <rect x="34" y="18" width="40" height="58" rx="6" transform="rotate(8 54 47)" fill="#141418"/>
+        <path d="M54 40c-3-5-10-3-10 2 0 5 10 11 10 11s10-6 10-11c0-5-7-7-10-2z" transform="rotate(8 54 47)" fill="currentColor" stroke="none"/></svg></div>
+    </a></li>
 
-  <a class="game impostor" href="impostor/">
-    <div class="art"><span class="tag">🕵️ De 3 a 12 jugadores</span><div class="masks"><i>🙂</i><i class="bad">🕵️</i><i>🙂</i></div></div>
-    <div class="info"><div><b>El Impostor</b><small>Todos saben la palabra secreta menos uno. Den pistas y descubran quién miente.</small></div><span class="go">→</span></div>
-  </a>
+    <li><a class="item" href="impostor/" style="--acc:#f43f5e">
+      <div><span class="num">03</span><b>El Impostor</b><small>Todos saben la palabra secreta menos uno. Descubran quién miente.</small>
+        <div class="tags"><span class="acc">3 a 12 jugadores</span><span>Deducción</span></div></div>
+      <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4">
+        <circle cx="22" cy="44" r="9" opacity=".45"/><path d="M8 72c2-10 8-14 14-14s12 4 14 14" opacity=".45"/>
+        <circle cx="78" cy="44" r="9" opacity=".45"/><path d="M64 72c2-10 8-14 14-14s12 4 14 14" opacity=".45"/>
+        <circle cx="50" cy="38" r="12"/><path d="M31 76c3-13 11-18 19-18s16 5 19 18"/>
+        <path d="M38 34h24" stroke-width="2.4"/><path d="M41 30c2-8 16-8 18 0" fill="currentColor" fill-opacity=".25"/></svg></div>
+    </a></li>
+  </ol>
 
-  <div class="grid2">
-    <a class="game carta" href="carta/">
-      <div class="art"><div class="pc">A<small>♥</small></div></div>
-      <div class="info"><div><b>Carta al azar</b><small>Baraja inglesa, con o sin repetir.</small></div></div>
+  <div class="pair" style="margin-top:12px">
+    <a class="item" href="carta/" style="--acc:#2dd4bf">
+      <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="26" y="12" width="48" height="76" rx="7"/><text x="34" y="32" fill="currentColor" stroke="none" font-family="Georgia,serif" font-size="14">A</text>
+        <path d="M50 46c-4-7-14-4-14 3 0 7 14 15 14 15s14-8 14-15c0-7-10-10-14-3z" fill="currentColor" stroke="none"/></svg></div>
+      <div><span class="num">04</span><b>Carta al azar</b><small>Baraja inglesa, con o sin repetir.</small></div>
     </a>
-    <a class="game dados" href="dados/">
-      <div class="art"><div class="dd"><i><u style="grid-area:1/1"></u><u style="grid-area:2/2"></u><u style="grid-area:3/3"></u></i><i><u style="grid-area:1/1"></u><u style="grid-area:1/3"></u><u style="grid-area:3/1"></u><u style="grid-area:3/3"></u></i></div></div>
-      <div class="info"><div><b>Chumingo</b><small>Arriba, abajo o iguales. También dados libres.</small></div></div>
+    <a class="item" href="dados/" style="--acc:#f59e0b">
+      <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="14" y="26" width="44" height="44" rx="10" transform="rotate(-10 36 48)"/>
+        <rect x="46" y="38" width="44" height="44" rx="10" transform="rotate(12 68 60)" fill="#141418"/>
+        <g fill="currentColor" stroke="none"><circle cx="28" cy="40" r="3.4"/><circle cx="44" cy="56" r="3.4"/>
+        <circle cx="58" cy="52" r="3.4"/><circle cx="78" cy="56" r="3.4"/><circle cx="56" cy="72" r="3.4"/><circle cx="76" cy="76" r="3.4"/></g></svg></div>
+      <div><span class="num">05</span><b>Chumingo</b><small>Arriba, abajo o iguales. También dados libres.</small></div>
     </a>
   </div>
 
-  <footer>Hecho para jugar con amigos</footer>
+  <footer><span>Noche de Juegos</span><span>Jueguen con responsabilidad</span></footer>
 </main>
 </body>
 </html>

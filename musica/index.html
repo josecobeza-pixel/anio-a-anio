@@ -216,6 +216,31 @@ body{background:radial-gradient(900px 520px at 50% -180px,#311a4a 0%,rgba(18,16,
 .topbar .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;margin-right:10px}
 .topbar .btn-sm{white-space:nowrap;flex:none}
 </style>
+<script>document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},1000);</script>
+<link rel="stylesheet" href="../theme.css">
+<style>:root{--acc:#ff7a59}
+
+.mystery{background:var(--surface) !important;border:1px solid var(--line) !important}
+.vinyl .lab{background:var(--acc) !important;color:#0a0a0c !important;font-family:var(--serif);font-weight:400 !important;font-size:34px !important}
+.vinyl{box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 2px #26262c !important}
+.ctrl .big{background:#f4f4f2 !important;color:#0a0a0c !important}
+.ctrl button{background:var(--surface2) !important}
+.slot{border:1px dashed var(--line) !important;color:var(--muted) !important;border-radius:14px !important}
+.slot.sel{background:#f4f4f2 !important;color:#0a0a0c !important;border:none !important;box-shadow:none !important}
+.card{border-radius:16px !important;box-shadow:none !important;background:linear-gradient(120deg,hsl(var(--hh),45%,30%),hsl(calc(var(--hh) + 30),50%,22%)) !important;border:1px solid rgba(255,255,255,.08)}
+.card .yr{font-family:var(--serif);font-weight:400 !important;font-size:32px !important;letter-spacing:-.5px}
+.reveal{background:var(--surface) !important;border:1px solid var(--line) !important}
+.reveal .big{font-family:var(--serif);font-weight:400 !important;font-size:72px !important}
+.verdict{border-radius:14px !important;font-weight:600 !important}
+.final-banner{background:var(--surface) !important;border:1px solid var(--acc) !important;color:var(--text) !important}
+.who.none.on{background:var(--surface2) !important}
+.bonusq .yes.on,.bonusq.final .yes{background:var(--acc) !important;color:#0a0a0c !important}
+.turnhead small{letter-spacing:.14em !important;font-size:11px !important}
+.plc img,.plc .ph{border-radius:14px !important}
+.logo{display:none}
+.chip .meta .tk{color:var(--acc) !important}
+.win .trophy{font-size:56px}
+</style>
 </head>
 <body>
 <div id="app"></div>

@@ -116,6 +116,27 @@ p.lead{color:var(--muted);margin-bottom:16px}
 .toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;z-index:30;font-size:14px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 .small-link{font-size:12px;text-align:center;margin-top:22px}
 </style>
+<script>document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},1000);</script>
+<link rel="stylesheet" href="../theme.css">
+<style>:root{--acc:#f43f5e}
+
+.secret.closed{background:var(--surface) !important;border:1px solid var(--line) !important}
+.secret.word{background:var(--surface) !important;border:1px solid #4ade80 !important}
+.secret.word small{color:#4ade80 !important;letter-spacing:.14em !important}
+.secret.word b,.secret.imp b{font-family:var(--serif);font-weight:400 !important;letter-spacing:-.3px !important}
+.secret.word b{font-size:52px !important}
+.secret.imp{background:radial-gradient(circle at 50% 10%,color-mix(in srgb,var(--acc) 35%,#141418),#120a0d 80%) !important;border:1px solid var(--acc) !important}
+.secret.imp b{font-size:42px !important}
+.result{background:var(--surface) !important;border:1px solid var(--line)}
+.result.civ{border-color:#4ade80 !important}.result.imp{border-color:var(--acc) !important}
+.result b{font-size:32px !important}
+.reveal-word{background:var(--surface2) !important}
+.dots i.done{background:var(--acc) !important}
+.timer b{font-family:var(--serif);font-weight:400 !important;font-size:64px !important}
+.steps li::before{background:var(--surface2) !important}
+.pass small,.starter small{letter-spacing:.14em !important}
+.score .r .tag{color:var(--acc) !important}
+</style>
 </head>
 <body>
 <div id="app"></div>

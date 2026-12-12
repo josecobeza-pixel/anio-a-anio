@@ -63,6 +63,16 @@ h1{font-size:24px;font-weight:800;margin-bottom:14px}
 .sticky .inner{max-width:480px;margin:0 auto}
 .link{display:block;text-align:center;margin-top:14px;font-size:12px;color:#7dd3fc}
 </style>
+<script>document.documentElement.classList.add("intro");setTimeout(function(){document.documentElement.classList.remove("intro")},1000);</script>
+<link rel="stylesheet" href="../theme.css">
+<style>:root{--acc:#2dd4bf}
+
+.back-card{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--acc) 18%,#141418),#0f0f13 75%) !important;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 0 10px #0f0f13,inset 0 0 0 11px rgba(255,255,255,.08) !important}
+.back-card span{background:transparent !important;color:var(--muted);font-weight:500 !important}
+.card{box-shadow:0 24px 60px rgba(0,0,0,.6) !important}
+.name{font-family:var(--serif);font-weight:400 !important;font-size:26px !important}
+.count{color:var(--muted) !important;font-weight:500 !important}
+</style>
 </head>
 <body>
 <div id="app"></div>
