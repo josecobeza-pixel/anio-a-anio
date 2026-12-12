@@ -7,43 +7,79 @@
 <link rel="icon" type="image/png" href="../favicon.png">
 <meta name="apple-mobile-web-app-title" content="Juegos">
 <meta name="theme-color" content="#12101a">
-<title>Dados</title>
+<title>Dados · Chumingo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12101a;--surface:#1d1a28;--surface2:#272337;--line:#36304a;--text:#f3f0ff;--muted:#a59fbf}
+:root{--bg:#12101a;--surface:#1d1a28;--surface2:#272337;--line:#36304a;--text:#f3f0ff;--muted:#a59fbf;--up:#22c55e;--down:#ef4444;--eq:#f59e0b}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg)}
 body{background:radial-gradient(900px 520px at 50% -180px,#3a1f0f 0%,rgba(18,16,26,0) 70%),var(--bg);background-attachment:fixed;color:var(--text);font-family:Montserrat,system-ui,sans-serif;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#app{max-width:480px;margin:0 auto;padding:16px 16px 110px}
-button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:13px 16px;font-weight:700;color:var(--text);background:var(--surface2)}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 120px}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;padding:13px 16px;font-weight:700;color:var(--text);background:var(--surface2);transition:transform .08s,opacity .2s}
 button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
 .btn-main{background:linear-gradient(135deg,#f97316,#ef4444);color:#fff;width:100%;font-size:16px}
+input[type=text]{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--text);font:inherit;padding:11px 13px;border-radius:12px;outline:none;min-width:0}
 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .back{font-size:13px;font-weight:600;color:var(--muted);text-decoration:none}
-h1{font-size:24px;font-weight:800;margin-bottom:6px}
-.sub{color:var(--muted);font-size:13px;margin-bottom:26px}
-.table{border-radius:28px;padding:38px 16px 30px;background:radial-gradient(circle at 50% 30%,#1f6b47,#0f3b28 75%);box-shadow:inset 0 0 0 8px #5b3a1e,inset 0 0 0 10px #3b2412,0 20px 50px rgba(0,0,0,.45);cursor:pointer;user-select:none}
-.dice{display:flex;justify-content:center;gap:clamp(18px,7vw,34px)}
-.die{position:relative;width:clamp(104px,34vw,140px);height:clamp(104px,34vw,140px);border-radius:22%;background:linear-gradient(145deg,#ffffff,#e9e4dc);box-shadow:0 14px 24px rgba(0,0,0,.45),inset 0 -6px 0 rgba(0,0,0,.08)}
+.linkbtn{background:none;padding:4px 0;color:#fdba74;font-size:13px;font-weight:700}
+h1{font-size:24px;font-weight:800;margin-bottom:12px}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:16px}
+.seg button{flex:1;background:transparent;color:var(--muted);padding:9px;font-size:13px;border-radius:10px}
+.seg button.on{background:var(--surface2);color:var(--text)}
+.turn{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.turn small{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.turn b{font-size:20px;font-weight:800}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#170d1c;flex:none;font-size:16px}
+.table{border-radius:28px;padding:30px 16px 24px;background:radial-gradient(circle at 50% 30%,#1f6b47,#0f3b28 75%);box-shadow:inset 0 0 0 8px #5b3a1e,inset 0 0 0 10px #3b2412,0 20px 50px rgba(0,0,0,.45);user-select:none}
+.dice{display:flex;justify-content:center;align-items:flex-end;gap:clamp(16px,6vw,30px)}
+.slotd{text-align:center}
+.slotd small{display:block;margin-top:10px;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#bbf7d0;font-weight:700}
+.die{position:relative;width:clamp(100px,32vw,132px);height:clamp(100px,32vw,132px);border-radius:22%;background:linear-gradient(145deg,#ffffff,#e9e4dc);box-shadow:0 14px 24px rgba(0,0,0,.45),inset 0 -6px 0 rgba(0,0,0,.08)}
 .die i{position:absolute;width:19%;height:19%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3a3a44,#0d0d12);transform:translate(-50%,-50%)}
-.die.one i.on{background:radial-gradient(circle at 35% 35%,#ff6b6b,#b91c1c)}
-.rolling .die{animation:shake .12s linear infinite}
-.rolling .die:nth-child(2){animation-direction:reverse}
+.die.one i{background:radial-gradient(circle at 35% 35%,#ff6b6b,#b91c1c)}
+.die.blank{background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.35);box-shadow:none;display:grid;place-items:center;font-size:44px;font-weight:900;color:rgba(255,255,255,.55)}
+.die.shake{animation:shake .12s linear infinite}
+.die.land{animation:land .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes shake{0%{transform:rotate(-14deg) translateY(-6px)}50%{transform:rotate(12deg) translateY(4px)}100%{transform:rotate(-14deg) translateY(-6px)}}
-.landed .die{animation:land .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes land{0%{transform:scale(1.15) rotate(8deg)}100%{transform:none}}
-.sum{text-align:center;margin-top:26px}
+.betbadge{align-self:center;font-size:30px;font-weight:900;min-width:30px;text-align:center}
+.status{text-align:center;margin-top:20px;font-weight:700;color:#d1fae5;font-size:14px;min-height:20px}
+.bets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+.bets button{padding:16px 6px;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px}
+.bets button span{font-size:26px;line-height:1}
+.bets .up{background:linear-gradient(160deg,#15803d,#22c55e)}
+.bets .eq{background:linear-gradient(160deg,#b45309,#f59e0b)}
+.bets .down{background:linear-gradient(160deg,#b91c1c,#ef4444)}
+.res{border-radius:22px;padding:18px;margin-top:16px;text-align:center;animation:pop .35s ease}
+.res .big{font-size:30px;font-weight:900;line-height:1.15}
+.res p{margin-top:8px;font-size:14px;opacity:.92;line-height:1.45}
+.res .extra{margin-top:10px;background:rgba(0,0,0,.22);border-radius:12px;padding:10px;font-weight:700;font-size:14px}
+.res.give{background:linear-gradient(150deg,#15803d,#166534)}
+.res.take{background:linear-gradient(150deg,#b91c1c,#7f1d1d)}
+.res.pair{background:linear-gradient(150deg,#b45309,#78350f)}
+@keyframes pop{0%{transform:scale(.94);opacity:.3}100%{transform:none;opacity:1}}
+.sum{text-align:center;margin-top:20px}
 .sum small{display:block;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#bbf7d0;font-weight:700}
-.sum b{font-size:58px;font-weight:800;line-height:1.1;letter-spacing:-1px}
+.sum b{font-size:54px;font-weight:800;line-height:1.1}
 .sum span{display:block;font-size:13px;color:#d1fae5;font-weight:600;min-height:18px}
-.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
-.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:24px 0 10px;text-align:center}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:22px 0 10px;text-align:center}
 .hist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.h{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center;min-width:54px}
-.h b{display:block;font-size:18px}
+.h{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center;min-width:58px}
+.h b{display:block;font-size:15px}
 .h small{color:var(--muted);font-size:11px;font-weight:600}
-.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.h.g b{color:var(--up)} .h.t b{color:var(--down)} .h.p b{color:var(--eq)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:16px}
+.box h3{font-size:14px;margin-bottom:8px}
+.rules{list-style:none;font-size:13px;color:var(--muted);line-height:1.5}
+.rules li{margin-bottom:6px;padding-left:16px;position:relative}
+.rules li::before{content:'•';position:absolute;left:2px;color:#fdba74}
+.pin{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.pin .av{width:34px;height:34px;font-size:13px}
+.x{width:34px;height:34px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--line);color:var(--muted);flex:none;font-size:12px}
+.addp{width:100%;background:transparent;border:1.5px dashed var(--line);color:var(--muted);padding:9px;font-size:13px}
+.sticky{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%);z-index:5}
 .sticky .inner{max-width:480px;margin:0 auto}
 .link{display:block;text-align:center;margin-top:14px;font-size:12px;color:#fdba74}
 </style>
@@ -51,58 +87,151 @@ h1{font-size:24px;font-weight:800;margin-bottom:6px}
 <body>
 <div id="app"></div>
 <script>
-// Posiciones de los puntos en una grilla de 3x3 (0 a 8) para cada cara.
+/* =====================================================================
+   Dados. Modo Chumingo: se tira un dado, el jugador apuesta si el
+   segundo sale arriba, abajo o igual, y se tira el segundo.
+   Acierta: regala la diferencia. Falla: la toma. Pares: reglas especiales.
+   ===================================================================== */
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const AVH = [340, 42, 160, 205, 270, 18, 120, 300, 58, 225];
 const LS = { get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
-const S = LS.get('da_state', null) || { a: null, b: null, hist: [] };
+const S = Object.assign({ mode: 'chumingo', players: [], turn: 0, phase: 'first', a: null, b: null, bet: null, hist: [], free: { a: null, b: null, hist: [] }, showPlayers: false, showRules: false }, LS.get('da2_state', {}));
 const $app = document.getElementById('app');
-let rolling = false, landed = false;
+let rolling = null, landed = null;
+const save = () => LS.set('da2_state', S);
 const d6 = () => 1 + Math.floor(Math.random() * 6);
-function die(v){
-  const on = PIPS[v || 1];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const names = () => S.players.map(p => p.trim()).filter(Boolean);
+const who = () => { const n = names(); return n.length ? n[S.turn % n.length] : null; };
+const tr = n => n === 1 ? '1 trago' : n + ' tragos';
+function avatar(name, i){ return `<span class="av" style="background:hsl(${AVH[i % AVH.length]},80%,68%)">${esc((name || '?').charAt(0).toUpperCase())}</span>`; }
+function die(v, cls){
+  if(v == null) return `<div class="die blank ${cls || ''}">?</div>`;
   const P = ['25%', '50%', '75%'];
-  return `<div class="die ${v === 1 ? 'one' : ''}">${on.map(i => `<i class="on" style="left:${P[i % 3]};top:${P[Math.floor(i / 3)]}"></i>`).join('')}</div>`;
+  return `<div class="die ${v === 1 ? 'one' : ''} ${cls || ''}">${PIPS[v].map(i => `<i style="left:${P[i % 3]};top:${P[Math.floor(i / 3)]}"></i>`).join('')}</div>`;
 }
-function note(a, b){
-  if(a == null) return 'Toca la mesa o el botón para lanzar';
-  if(a === b) return a === 1 ? '¡Par de unos!' : a === 6 ? '¡Doble seis!' : '¡Pares! Doble ' + a;
-  return a + ' + ' + b;
-}
-function roll(){
-  if(rolling) return;
-  rolling = true; landed = false;
-  const t0 = Date.now();
+function animate(key, setVal, done){
+  rolling = key; const t0 = Date.now();
   const tick = () => {
-    S.a = d6(); S.b = d6(); render();
-    if(Date.now() - t0 < 700) setTimeout(tick, 70);
-    else {
-      S.a = d6(); S.b = d6();
-      S.hist.unshift([S.a, S.b]); S.hist = S.hist.slice(0, 10);
-      try{ localStorage.setItem('da_state', JSON.stringify(S)); }catch(e){}
-      rolling = false; landed = true; render(); landed = false;
-      if(navigator.vibrate) try{ navigator.vibrate(30); }catch(e){}
-    }
+    setVal(d6()); render();
+    if(Date.now() - t0 < 650) setTimeout(tick, 70);
+    else { setVal(d6()); rolling = null; landed = key; done(); save(); render(); landed = null; if(navigator.vibrate) try{ navigator.vibrate(30); }catch(e){} }
   };
   tick();
 }
-function render(){
-  const has = S.a != null;
-  $app.innerHTML = `<div class="top"><a class="back" href="../">← Juegos</a></div>
-  <h1>Dados</h1><p class="sub">Dos dados de seis caras.</p>
-  <div class="table ${rolling ? 'rolling' : landed ? 'landed' : ''}" data-a="roll">
-    <div class="dice">${die(S.a || 1)}${die(S.b || 1)}</div>
-    <div class="sum"><small>Total</small><b>${has && !rolling ? S.a + S.b : rolling ? '…' : '–'}</b><span>${rolling ? 'Rodando…' : note(S.a, S.b)}</span></div>
-  </div>
-  ${S.hist.length > 1 ? `<div class="eyebrow">Tiradas anteriores</div><div class="hist">${S.hist.slice(1).map(h => `<div class="h"><b>${h[0] + h[1]}</b><small>${h[0]} + ${h[1]}</small></div>`).join('')}</div>
-  <a class="link" href="#" data-a="clear">Borrar historial</a>` : ''}
-  <div class="sticky"><div class="inner"><button class="btn-main" data-a="roll" ${rolling ? 'disabled' : ''}>🎲 Lanzar dados</button></div></div>`;
+
+/* ---------- Chumingo ---------- */
+function rollFirst(){
+  if(rolling) return;
+  S.a = null; S.b = null; S.bet = null; S.phase = 'rollingA';
+  animate('a', v => S.a = v, () => { S.phase = 'bet'; });
 }
+function placeBet(bet){
+  if(rolling || S.phase !== 'bet') return;
+  S.bet = bet; S.phase = 'rollingB';
+  animate('b', v => S.b = v, () => {
+    S.phase = 'result';
+    const r = outcome();
+    S.hist.unshift({ a: S.a, b: S.b, bet: S.bet, k: r.kind, n: r.n, who: who() });
+    S.hist = S.hist.slice(0, 12);
+  });
+}
+function outcome(){
+  const a = S.a, b = S.b, diff = Math.abs(b - a);
+  if(a === b) return { kind: 'pair', n: a };
+  const hit = (S.bet === 'up' && b > a) || (S.bet === 'down' && b < a);
+  return { kind: hit ? 'give' : 'take', n: diff };
+}
+function nextTurn(){
+  const n = names().length;
+  if(n) S.turn = (S.turn + 1) % n;
+  S.phase = 'first'; S.a = null; S.b = null; S.bet = null; save(); render(); window.scrollTo(0, 0);
+}
+const BET = { up: { s: '⬆', t: 'Arriba' }, eq: { s: '=', t: 'Iguales' }, down: { s: '⬇', t: 'Abajo' } };
+function vResult(){
+  const r = outcome(), p = who(), yo = p ? esc(p) : 'el que tira';
+  if(r.kind === 'give') return `<div class="res give"><div class="big">🎁 ${p ? esc(p) + ' regala' : 'Regalas'} ${tr(r.n)}</div><p>Dijo ${BET[S.bet].t.toLowerCase()} y acertó: ${S.a} → ${S.b}, diferencia de ${r.n}.</p></div>`;
+  if(r.kind === 'take') return `<div class="res take"><div class="big">🍺 ${p ? esc(p) + ' toma' : 'Tomas'} ${tr(r.n)}</div><p>Dijo ${BET[S.bet].t.toLowerCase()} y no fue: ${S.a} → ${S.b}, diferencia de ${r.n}.</p></div>`;
+  let extra = '';
+  if(r.n === 1) extra = `<div class="extra">☝️ Par de unos: además, ${yo} termina su trago.</div>`;
+  if(r.n === 6) extra = `<div class="extra">💥 Par de seis: además, ${yo} regala una matada.</div>`;
+  return `<div class="res pair"><div class="big">🖐️ ¡Par de ${r.n}!</div><p>Todos se llevan <strong>${r.n} ${r.n === 1 ? 'dedo' : 'dedos'}</strong> a la cabeza. <strong>El último en hacerlo termina su trago de una.</strong></p>${extra}</div>`;
+}
+function vChumingo(){
+  const p = who(), n = names();
+  const turn = p ? `<div class="turn">${avatar(p, S.turn % n.length)}<div><small>Turno de</small><b>${esc(p)}</b></div></div>` : '';
+  const showA = S.a, showB = S.phase === 'first' || S.phase === 'rollingA' || S.phase === 'bet' ? null : S.b;
+  const clsA = rolling === 'a' ? 'shake' : landed === 'a' ? 'land' : '';
+  const clsB = rolling === 'b' ? 'shake' : landed === 'b' ? 'land' : '';
+  const badge = S.bet ? `<div class="betbadge" style="color:${S.bet === 'up' ? 'var(--up)' : S.bet === 'down' ? 'var(--down)' : 'var(--eq)'}">${BET[S.bet].s}</div>` : '<div class="betbadge"></div>';
+  const status = { first: 'Tira el primer dado', rollingA: 'Rodando…', bet: `Salió ${S.a}. ¿El segundo sale arriba, abajo o igual?`, rollingB: 'Rodando…', result: `${S.a} → ${S.b}` }[S.phase];
+  let below = '', bar = '';
+  if(S.phase === 'first' || S.phase === 'rollingA') bar = `<button class="btn-main" data-a="rollA" ${rolling ? 'disabled' : ''}>🎲 Lanzar primer dado</button>`;
+  if(S.phase === 'bet') below = `<div class="bets"><button class="up" data-a="bet" data-b="up"><span>⬆</span>Arriba</button><button class="eq" data-a="bet" data-b="eq"><span>=</span>Iguales</button><button class="down" data-a="bet" data-b="down"><span>⬇</span>Abajo</button></div>`;
+  if(S.phase === 'result'){ below = vResult(); bar = `<button class="btn-main" data-a="next">Siguiente turno${n.length ? ' · ' + esc(n[(S.turn + 1) % n.length]) : ''} →</button>`; }
+  const hist = S.hist.length && S.phase !== 'result' || S.hist.length > 1 ? `<div class="eyebrow">Últimas tiradas</div><div class="hist">${(S.phase === 'result' ? S.hist.slice(1) : S.hist).map(h => `<div class="h ${h.k === 'give' ? 'g' : h.k === 'take' ? 't' : 'p'}"><b>${h.k === 'give' ? '+' + h.n : h.k === 'take' ? '−' + h.n : 'Par ' + h.n}</b><small>${h.a}${BET[h.bet].s}${h.b}${h.who ? ' · ' + esc(h.who) : ''}</small></div>`).join('')}</div>` : '';
+  return turn + `<div class="table">
+      <div class="dice"><div class="slotd">${die(showA, clsA)}<small>Primer dado</small></div>${badge}<div class="slotd">${die(showB, clsB)}<small>Segundo dado</small></div></div>
+      <div class="status">${status}</div></div>
+    ${below}${hist}
+    ${vPlayersBox()}
+    <div class="box"><h3><button class="linkbtn" data-a="rules">${S.showRules ? '▾' : '▸'} Reglas del Chumingo</button></h3>${S.showRules ? `<ul class="rules">
+      <li>Se tira el primer dado y el jugador dice si el segundo saldrá <strong>arriba</strong>, <strong>abajo</strong> o <strong>igual</strong>.</li>
+      <li>Si acierta, <strong>regala</strong> tantos tragos como la diferencia entre los dados. Si falla, <strong>los toma</strong>.</li>
+      <li>Si salen iguales, todos se llevan a la cabeza tantos dedos como el número del par. El último en hacerlo termina su trago de una.</li>
+      <li>Par de unos: además, el que tira termina su trago.</li>
+      <li>Par de seis: además, el que tira regala una matada.</li></ul>` : ''}</div>
+    <div class="sticky"><div class="inner">${bar}</div></div>`;
+}
+function vPlayersBox(){
+  if(!S.showPlayers) return `<p style="text-align:center;margin-top:16px"><button class="linkbtn" data-a="players">${names().length ? '✎ Editar jugadores' : '+ Agregar nombres para llevar los turnos'}</button></p>`;
+  const rows = (S.players.length ? S.players : ['', '']).map((p, i) => `<div class="pin">${avatar(p || String(i + 1), i)}<input type="text" data-pi="${i}" value="${esc(p)}" placeholder="Jugador ${i + 1}" autocomplete="off"><button class="x" data-a="del" data-i="${i}">✕</button></div>`).join('');
+  return `<div class="box"><h3>Jugadores (opcional)</h3>${rows}<button class="addp" data-a="add">+ Agregar jugador</button>
+    <p style="text-align:center;margin-top:10px"><button class="linkbtn" data-a="players">Listo</button></p></div>`;
+}
+
+/* ---------- Dos dados juntos ---------- */
+function rollBoth(){
+  if(rolling) return;
+  animate('both', v => { S.free.a = v; S.free.b = d6(); }, () => { S.free.hist.unshift([S.free.a, S.free.b]); S.free.hist = S.free.hist.slice(0, 10); });
+}
+function vFree(){
+  const f = S.free, cls = rolling === 'both' ? 'shake' : landed === 'both' ? 'land' : '';
+  const note = f.a == null ? 'Toca el botón para lanzar' : f.a === f.b ? '¡Pares! Doble ' + f.a : f.a + ' + ' + f.b;
+  return `<div class="table"><div class="dice">${die(f.a || 1, cls)}${die(f.b || 1, cls)}</div>
+    <div class="sum"><small>Total</small><b>${f.a != null && !rolling ? f.a + f.b : rolling ? '…' : '–'}</b><span>${rolling ? 'Rodando…' : note}</span></div></div>
+    ${f.hist.length > 1 ? `<div class="eyebrow">Tiradas anteriores</div><div class="hist">${f.hist.slice(1).map(h => `<div class="h"><b>${h[0] + h[1]}</b><small>${h[0]} + ${h[1]}</small></div>`).join('')}</div>` : ''}
+    <div class="sticky"><div class="inner"><button class="btn-main" data-a="rollBoth" ${rolling ? 'disabled' : ''}>🎲 Lanzar dados</button></div></div>`;
+}
+
+function render(){
+  $app.innerHTML = `<div class="top"><a class="back" href="../">← Juegos</a></div>
+    <h1>${S.mode === 'chumingo' ? 'Chumingo' : 'Dados'}</h1>
+    <div class="seg"><button class="${S.mode === 'chumingo' ? 'on' : ''}" data-a="mode" data-m="chumingo">🍻 Chumingo</button><button class="${S.mode === 'free' ? 'on' : ''}" data-a="mode" data-m="free">🎲 Dos dados juntos</button></div>
+    ${S.mode === 'chumingo' ? vChumingo() : vFree()}`;
+}
+document.addEventListener('input', e => {
+  const i = e.target.dataset && e.target.dataset.pi;
+  if(i != null){ if(!S.players.length) S.players = ['', '']; S.players[+i] = e.target.value; save(); const av = e.target.parentNode.querySelector('.av'); if(av) av.textContent = (e.target.value.trim().charAt(0) || String(+i + 1)).toUpperCase(); }
+});
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if(!el) return;
   if(el.tagName === 'A') e.preventDefault();
-  if(el.dataset.a === 'roll') roll();
-  if(el.dataset.a === 'clear'){ S.hist = S.a != null ? [[S.a, S.b]] : []; try{ localStorage.setItem('da_state', JSON.stringify(S)); }catch(e){} render(); }
+  const a = el.dataset.a, i = el.dataset.i != null ? +el.dataset.i : null;
+  switch(a){
+    case 'mode': if(!rolling){ S.mode = el.dataset.m; save(); render(); } break;
+    case 'rollA': rollFirst(); break;
+    case 'bet': placeBet(el.dataset.b); break;
+    case 'next': nextTurn(); break;
+    case 'rollBoth': rollBoth(); break;
+    case 'rules': S.showRules = !S.showRules; save(); render(); break;
+    case 'players': if(!S.players.length) S.players = ['', '']; S.showPlayers = !S.showPlayers; if(!S.showPlayers) S.players = S.players.filter(p => p.trim()); S.turn = 0; save(); render(); break;
+    case 'add': if(!S.players.length) S.players = ['', '']; S.players.push(''); render(); break;
+    case 'del': S.players.splice(i, 1); save(); render(); break;
+  }
 });
+if(S.phase === 'rollingA') S.phase = 'first';
+if(S.phase === 'rollingB') S.phase = 'bet';
 render();
 </script>
 </body>

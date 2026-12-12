@@ -213,6 +213,8 @@ body{background:radial-gradient(900px 520px at 50% -180px,#311a4a 0%,rgba(18,16,
 .who.none{justify-content:center;color:var(--muted)}
 .who.none.on{border-color:var(--muted);background:var(--surface2);color:var(--text)}
 .back{display:inline-block;font-size:13px;font-weight:600;color:var(--muted);text-decoration:none;margin-bottom:14px}
+.topbar .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;margin-right:10px}
+.topbar .btn-sm{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -397,7 +399,7 @@ function newGame(){
   const players = S.players.map((p, i) => ({ name: (p.name || '').trim() || ('Jugador ' + (i + 1)), cards: [], tokens: S.startTokens }));
   players.forEach(p => p.cards.push(deck.pop()));
   S.game = { players, deck, turn: 0, target: S.target, deviceId: S.deviceId, phase: 'start',
-    current: null, place: null, chal: null, chalPlace: null, result: null, bonus: false, snap: null, playing: false, deckName: S.deckName };
+    current: null, place: null, chals: [], chalSel: null, chal: null, result: null, bonus: false, snap: null, playing: false, deckName: S.deckName };
   save(); go('game');
 }
 const cur = () => S.game.players[S.game.turn];
@@ -411,7 +413,7 @@ function insertSorted(cards, card){
 function draw(){
   const g = S.game;
   if(!g.deck.length){ finish(); return false; }
-  g.current = g.deck.pop(); g.place = null; g.chal = null; g.chalPlace = null; g.result = null; g.bon = {}; g.bonGiven = {}; g.snap = null; g.flipped = false;
+  g.current = g.deck.pop(); g.place = null; g.chals = []; g.chalSel = null; g.chal = null; g.result = null; g.bon = {}; g.bonGiven = {}; g.snap = null; g.flipped = false;
   g.phase = 'place'; save(); render(); play(g.current.uri);
   return true;
 }
@@ -425,14 +427,15 @@ function reveal(){
   const g = S.game, p = cur(), y = g.current.year;
   g.snap = JSON.stringify(g.players);
   const ok = fits(p.cards, g.place, y);
-  let chalOk = false;
-  if(g.chal != null){
-    g.players[g.chal].tokens -= 1;
-    chalOk = g.chalPlace != null && fits(p.cards, g.chalPlace, y);
-  }
+  // Varios jugadores pueden desafiar, cada uno en un lugar distinto; cada desafío cuesta 1 ficha.
+  g.chals = (g.chals || []).filter(c => c.place != null);
+  g.chals.forEach(c => { g.players[c.p].tokens -= 1; });
+  const win = ok ? null : g.chals.find(c => fits(p.cards, c.place, y));
+  g.chal = win ? win.p : null;
+  const chalOk = !!win;
   const card = { ...g.current, isNew: true };
   g.players.forEach(pl => pl.cards.forEach(c => delete c.isNew));
-  g.result = { ok, chalOk, finalFor: null, finalDone: null };
+  g.result = { ok, chalOk, finalFor: null, finalDone: null, nChals: g.chals.length };
   const receiver = ok ? g.turn : (chalOk ? g.chal : null);
   if(receiver != null && g.players[receiver].cards.length === g.target - 1){
     // Carta final: para ganar hay que decir además título y artista, o el año exacto.
@@ -507,7 +510,7 @@ function nextTurn(){
   const g = S.game;
   if(g.players.some(p => p.cards.length >= g.target) || !g.deck.length){ finish(); return; }
   g.turn = (g.turn + 1) % g.players.length;
-  g.phase = 'start'; g.current = null; g.result = null; g.place = null; g.chal = null; g.chalPlace = null;
+  g.phase = 'start'; g.current = null; g.result = null; g.place = null; g.chals = []; g.chalSel = null; g.chal = null;
   save(); render(); window.scrollTo(0, 0);
 }
 function finish(){ if(S.game && S.game.playing) pause(); S.game.phase = 'end'; save(); go('win'); }
@@ -602,8 +605,10 @@ function vTimeline(p, mode){
   const slot = i => {
     if(mode === 'place') return `<button class="slot ${g.place === i ? 'sel' : ''}" data-a="place" data-i="${i}">${g.place === i ? '● ' : ''}${slotLabel(cards, i)}</button>`;
     if(mode === 'challenge'){
-      const locked = i === g.place, isCh = g.chalPlace === i;
-      return `<button class="slot ${locked ? 'sel locked' : ''} ${isCh ? 'chal' : ''}" data-a="chalPlace" data-i="${i}" ${locked || g.chal == null ? 'disabled' : ''}>${locked ? '● Elección de ' + esc(p.name) : (isCh ? '◆ Desafío de ' + esc(g.players[g.chal].name) : slotLabel(cards, i))}</button>`;
+      const locked = i === g.place, ch = (g.chals || []).find(c => c.place === i);
+      if(locked) return `<button class="slot sel locked" disabled>● Elección de ${esc(p.name)}</button>`;
+      if(ch) return `<button class="slot chal" data-a="chalPlace" data-i="${i}" style="background:linear-gradient(135deg,hsl(${AVH[ch.p % AVH.length]},75%,58%),hsl(${AVH[ch.p % AVH.length]},80%,70%))">◆ Hitster de ${esc(g.players[ch.p].name)}</button>`;
+      return `<button class="slot" data-a="chalPlace" data-i="${i}" ${g.chalSel == null ? 'disabled' : ''}>${slotLabel(cards, i)}</button>`;
     }
     return '';
   };
@@ -644,10 +649,13 @@ function vGame(){
     bar = `<div class="row"><button class="btn-ghost" style="flex:0 0 auto" data-a="skip" ${p.tokens < 1 ? 'disabled' : ''}>Saltar (1 ficha)</button><button class="btn-main" data-a="confirm" ${g.place == null ? 'disabled' : ''}>Confirmar</button></div>`;
   }else if(g.phase === 'challenge'){
     const others = g.players.map((pl, i) => ({ pl, i })).filter(o => o.i !== g.turn && o.pl.tokens > 0);
-    body = `<div class="turn">¿Alguien desafía?</div><p>Quien crea que <strong>${esc(p.name)}</strong> se equivocó puede gastar una ficha y marcar otro lugar. Si acierta, se queda con la carta.</p>
-      <div class="box">${others.map(o => `<button class="dev ${g.chal === o.i ? 'on' : ''}" data-a="pickChal" data-i="${o.i}">⚔️ <span>${esc(o.pl.name)}<small>${o.pl.tokens} fichas</small></span></button>`).join('')}</div>` +
+    const chOf = i => (g.chals || []).find(c => c.p === i);
+    body = `<div class="turn">¿Alguien hace Hitster?</div><p>Quien crea que <strong>${esc(p.name)}</strong> se equivocó gasta una ficha y marca <strong>otro lugar</strong>. Pueden desafiar varios, cada uno en un lugar distinto. Si alguno acierta, se queda con la carta.</p>
+      <div class="box">${others.map(o => { const c = chOf(o.i); return `<button class="dev ${g.chalSel === o.i ? 'on' : ''}" data-a="pickChal" data-i="${o.i}">${avatar(o.pl.name, o.i)}<span>${esc(o.pl.name)}<small>${o.pl.tokens} fichas${c ? ' · ' + esc(slotLabel(p.cards, c.place)) : (g.chalSel === o.i ? ' · ahora toca un lugar abajo' : '')}</small></span>${c ? '<span class="pill" style="margin-left:auto">◆ listo</span>' : ''}</button>`; }).join('')}
+      <p class="hint">Toca un nombre y después el lugar en la línea de tiempo. Si alguien se arrepiente, toca su nombre otra vez.</p></div>` +
       vMystery() + vTimeline(p, 'challenge');
-    bar = `<div class="row"><button class="btn-ghost" style="flex:0 0 auto" data-a="noChal">Sin desafío</button><button class="btn-main" data-a="reveal" ${g.chal != null && g.chalPlace == null ? 'disabled' : ''}>Revelar</button></div>`;
+    const nCh = (g.chals || []).length;
+    bar = `<div class="row"><button class="btn-ghost" style="flex:0 0 auto" data-a="noChal">Sin desafío</button><button class="btn-main" data-a="reveal" ${nCh ? '' : 'disabled'}>Revelar${nCh ? ' (' + nCh + ' desafío' + (nCh > 1 ? 's' : '') + ')' : ''}</button></div>`;
   }else if(g.phase === 'reveal'){
     const c = g.current, r = g.result;
     let v, extra;
@@ -661,8 +669,9 @@ function vGame(){
       extra = '';
     }else{
       if(r.ok) v = `<div class="verdict ok">¡Bien! ${esc(p.name)} se queda con la carta.</div>`;
-      else if(r.chalOk) v = `<div class="verdict ch">${esc(p.name)} falló. ${esc(g.players[g.chal].name)} ganó el desafío y se lleva la carta.</div>`;
-      else v = `<div class="verdict bad">No era ahí. La carta se descarta.</div>`;
+      else if(r.chalOk) v = `<div class="verdict ch">${esc(p.name)} falló. ${esc(g.players[g.chal].name)} ganó el Hitster y se lleva la carta.</div>`;
+      else v = `<div class="verdict bad">No era ahí${r.nChals ? (r.nChals > 1 ? ', y ninguno de los desafíos acertó' : ', y el desafío tampoco acertó') : ''}. La carta se descarta.</div>`;
+      if(r.ok && r.nChals) v += `<div class="hint" style="text-align:center">${r.nChals > 1 ? 'Los desafíos fallaron' : 'El desafío falló'}: se pierde la ficha.</div>`;
       extra = null;
     }
     const flipCls = g.flipped ? '' : ' flip'; S.noPop = !!g.flipped; g.flipped = true;
@@ -755,9 +764,23 @@ document.addEventListener('click', e => {
     case 'place': g.place = i; save(); render(); break;
     case 'confirm': confirmPlace(); break;
     case 'skip': skipSong(); break;
-    case 'pickChal': g.chal = g.chal === i ? null : i; g.chalPlace = null; save(); render(); break;
-    case 'chalPlace': if(i !== g.place) { g.chalPlace = i; save(); render(); } break;
-    case 'noChal': g.chal = null; g.chalPlace = null; reveal(); break;
+    case 'pickChal': {
+      g.chals = g.chals || [];
+      const has = g.chals.find(c => c.p === i);
+      if(has){ g.chals = g.chals.filter(c => c.p !== i); g.chalSel = null; }
+      else g.chalSel = g.chalSel === i ? null : i;
+      save(); render(); break;
+    }
+    case 'chalPlace': {
+      if(i === g.place) break;
+      const taken = (g.chals || []).find(c => c.place === i);
+      if(taken){ if(g.chalSel == null || taken.p !== g.chalSel){ toast('Ese lugar ya lo eligió ' + g.players[taken.p].name + '. Cada desafío va en un lugar distinto.'); } break; }
+      if(g.chalSel == null){ toast('Primero toca el nombre de quien desafía.'); break; }
+      g.chals = (g.chals || []).filter(c => c.p !== g.chalSel);
+      g.chals.push({ p: g.chalSel, place: i });
+      g.chalSel = null; save(); render(); break;
+    }
+    case 'noChal': g.chals = []; g.chalSel = null; reveal(); break;
     case 'reveal': reveal(); break;
     case 'finalYes': finalAnswer(true); break;
     case 'finalNo': finalAnswer(false); break;
