@@ -305,7 +305,7 @@ async function login(){
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(64)));
   const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
   const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
-  LS.set('aa_ver', verifier); LS.set('aa_state', state);
+  LS.set('aa_ver', verifier); LS.set('aa_state', state); LS.set('aa_return', 'musica');
   const q = new URLSearchParams({ client_id: id, response_type: 'code', redirect_uri: REDIRECT, scope: SCOPES,
     code_challenge_method: 'S256', code_challenge: challenge, state });
   location.href = AUTH_URL + '?' + q;

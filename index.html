@@ -11,7 +11,7 @@
 <title>Noche de Juegos</title>
 <script>
   // Spotify devuelve el ingreso a esta dirección: se reenvía al juego de canciones.
-  if(/[?&](code|error)=/.test(location.search)) location.replace('musica/' + location.search);
+  if(/[?&](code|error)=/.test(location.search)){ var r = 'musica'; try{ r = JSON.parse(localStorage.getItem('aa_return')) || 'musica'; }catch(e){} if(!/^(musica|record)$/.test(r)) r = 'musica'; location.replace(r + '/' + location.search); }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@ h1 em{background:linear-gradient(90deg,#ff8a65,#ffc3a6 60%,#c4b5fd);-webkit-back
 </head>
 <body>
 <main>
-  <div class="kicker"><span class="dot"></span>Colección · 5 juegos</div>
+  <div class="kicker"><span class="dot"></span>Colección · 6 juegos</div>
   <h1>Noche de <em>juegos</em></h1>
   <p class="sub">Para jugar con amigos desde un solo teléfono, pasándolo de mano en mano.</p>
 
@@ -92,8 +92,16 @@ h1 em{background:linear-gradient(90deg,#ff8a65,#ffc3a6 60%,#c4b5fd);-webkit-back
         <path d="M22 30 A34 34 0 0 1 40 18" stroke-width="2.2" opacity=".8"/></g></svg></div>
     </a></li>
 
+    <li><a class="item" href="record/" style="--acc:#38bdf8">
+      <div><span class="num">02</span><b>Récord Musical</b><small>Para jugar solo: adivina canciones, suma puntos y supera tu propio récord.</small>
+        <div class="tags"><span class="acc">Con Spotify</span><span>1 jugador</span></div></div>
+      <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M30 14h40v18c0 11-9 20-20 20s-20-9-20-20z"/><path d="M30 20H18c0 10 5 16 13 17M70 20h12c0 10-5 16-13 17" opacity=".6"/>
+        <path d="M50 52v14M38 80h24M42 66h16v14H42z"/><path d="M44 24l4 4 9-9" stroke-width="2.6"/></svg></div>
+    </a></li>
+
     <li><a class="item" href="mazo/" style="--acc:#a78bfa">
-      <div><span class="num">02</span><b>El Mazo</b><small>56 cartas con desafíos. Saca una y cumple lo que dice.</small>
+      <div><span class="num">03</span><b>El Mazo</b><small>56 cartas con desafíos. Saca una y cumple lo que dice.</small>
         <div class="tags"><span class="acc">Para la previa</span><span>+18</span></div></div>
       <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4">
         <rect x="18" y="20" width="40" height="58" rx="6" transform="rotate(-12 38 49)" opacity=".45"/>
@@ -102,7 +110,7 @@ h1 em{background:linear-gradient(90deg,#ff8a65,#ffc3a6 60%,#c4b5fd);-webkit-back
     </a></li>
 
     <li><a class="item" href="impostor/" style="--acc:#f43f5e">
-      <div><span class="num">03</span><b>El Impostor</b><small>Todos saben la palabra secreta menos uno. Descubran quién miente.</small>
+      <div><span class="num">04</span><b>El Impostor</b><small>Todos saben la palabra secreta menos uno. Descubran quién miente.</small>
         <div class="tags"><span class="acc">3 a 12 jugadores</span><span>Deducción</span></div></div>
       <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.4">
         <circle cx="22" cy="44" r="9" opacity=".45"/><path d="M8 72c2-10 8-14 14-14s12 4 14 14" opacity=".45"/>
@@ -117,7 +125,7 @@ h1 em{background:linear-gradient(90deg,#ff8a65,#ffc3a6 60%,#c4b5fd);-webkit-back
       <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="26" y="12" width="48" height="76" rx="7"/><text x="34" y="32" fill="currentColor" stroke="none" font-family="Georgia,serif" font-size="14">A</text>
         <path d="M50 46c-4-7-14-4-14 3 0 7 14 15 14 15s14-8 14-15c0-7-10-10-14-3z" fill="currentColor" stroke="none"/></svg></div>
-      <div><span class="num">04</span><b>Carta al azar</b><small>Baraja inglesa, con o sin repetir.</small></div>
+      <div><span class="num">05</span><b>Carta al azar</b><small>Baraja inglesa, con o sin repetir.</small></div>
     </a>
     <a class="item" href="dados/" style="--acc:#f59e0b">
       <div class="art"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
@@ -125,7 +133,7 @@ h1 em{background:linear-gradient(90deg,#ff8a65,#ffc3a6 60%,#c4b5fd);-webkit-back
         <rect x="46" y="38" width="44" height="44" rx="10" transform="rotate(12 68 60)" fill="#141418"/>
         <g fill="currentColor" stroke="none"><circle cx="28" cy="40" r="3.4"/><circle cx="44" cy="56" r="3.4"/>
         <circle cx="58" cy="52" r="3.4"/><circle cx="78" cy="56" r="3.4"/><circle cx="56" cy="72" r="3.4"/><circle cx="76" cy="76" r="3.4"/></g></svg></div>
-      <div><span class="num">05</span><b>Chumingo</b><small>Arriba, abajo o iguales. También dados libres.</small></div>
+      <div><span class="num">06</span><b>Chumingo</b><small>Arriba, abajo o iguales. También dados libres.</small></div>
     </a>
   </div>
 
